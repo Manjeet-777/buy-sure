@@ -3,17 +3,20 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from typing import Any, Dict, List, Optional
 from urllib.parse import parse_qs
 
 import httpx
+from pydantic import ValidationError
 
 from app.connectors.base import MarketplaceConnector, utcnow
 from app.core.config import Settings, get_settings
 from app.core.security import URLValidationError, ValidatedURL, create_safe_api_client
 from app.schemas.marketplace import ConnectorStatus
 from app.schemas.product import (
+    MAX_PRICE_AMOUNT,
     DataSourceType,
     NormalizedPrice,
     NormalizedProduct,
@@ -25,24 +28,62 @@ _PID_RE = re.compile(r"^[A-Z0-9]{8,32}$")
 _ITM_RE = re.compile(r"/p/(itm[a-zA-Z0-9]+)")
 
 
+@dataclass(frozen=True)
+class _FlipkartParseResult:
+    product: Optional[NormalizedProduct] = None
+    error_code: Optional[str] = None
+    error_message: Optional[str] = None
+
+
+def _to_optional_str(value: Any) -> Optional[str]:
+    """Return stripped non-empty string, or None for non-string / blank values."""
+    if not isinstance(value, str):
+        return None
+    stripped = value.strip()
+    return stripped if stripped else None
+
+
+def _to_optional_bool(value: Any) -> Optional[bool]:
+    """Return bool only for genuine booleans or explicit 'true'/'false' strings."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        lowered = value.strip().lower()
+        if lowered == "true":
+            return True
+        if lowered == "false":
+            return False
+    return None
+
+
 def _to_decimal(value: Any) -> Optional[Decimal]:
-    if value is None or value == "":
+    """Parse finite positive price Decimal within safe PostgreSQL Numeric bounds."""
+    if value is None or isinstance(value, bool) or value == "":
         return None
     try:
-        return Decimal(str(value))
-    except (InvalidOperation, ValueError):
+        parsed = Decimal(str(value).strip())
+    except (InvalidOperation, ValueError, TypeError):
         return None
+    if not parsed.is_finite() or parsed <= 0 or parsed > MAX_PRICE_AMOUNT:
+        return None
+    return parsed
 
 
 def _to_float(value: Any) -> Optional[float]:
-    if value is None or value == "":
+    """Parse finite percentage in [0, 100], returning None for invalid inputs."""
+    if value is None or isinstance(value, bool) or value == "":
         return None
     if isinstance(value, str):
         value = value.strip().rstrip("%").strip()
     try:
-        return float(value)
+        parsed = float(value)
     except (TypeError, ValueError):
         return None
+    if parsed != parsed or parsed in (float("inf"), float("-inf")):
+        return None
+    if parsed < 0 or parsed > 100:
+        return None
+    return parsed
 
 
 def _upgrade_image_url(url: str) -> str:
@@ -217,7 +258,17 @@ class FlipkartConnector(MarketplaceConnector):
                 provider_name=self.integration_type,
             )
 
-        normalized = self._parse_flipkart_payload(payload, pid, validated_url.normalized_url)
+        parse_result = self._parse_flipkart_payload_safe(payload, pid, validated_url.normalized_url)
+        if parse_result.error_code is not None:
+            return self.build_unavailable_response(
+                validated_url=validated_url,
+                external_product_id=pid,
+                status_code=parse_result.error_code,
+                message=parse_result.error_message or "Flipkart Affiliate API returned an invalid response.",
+                provider_name=self.integration_type,
+            )
+
+        normalized = parse_result.product
         if normalized is None:
             return self.build_unavailable_response(
                 validated_url=validated_url,
@@ -245,23 +296,69 @@ class FlipkartConnector(MarketplaceConnector):
             ),
         )
 
-    def _parse_flipkart_payload(
+    def _parse_flipkart_payload_safe(
         self,
-        payload: Dict[str, Any],
-        fallback_pid: str,
+        payload: Any,
+        requested_pid: str,
         normalized_url: str,
-    ) -> Optional[NormalizedProduct]:
-        """Map Flipkart Affiliate JSON (`productBaseInfoV1`) to NormalizedProduct."""
+    ) -> _FlipkartParseResult:
+        """Validate upstream structure, verify product ID match, and normalize fields safely."""
+        if not isinstance(payload, dict):
+            return _FlipkartParseResult(
+                error_code="invalid_upstream_response",
+                error_message="Flipkart Affiliate API returned a non-object JSON payload.",
+            )
+
         entry: Dict[str, Any] = payload
-        product_info_list = payload.get("productInfoList")
-        if isinstance(product_info_list, list):
+        if "productInfoList" in payload:
+            product_info_list = payload.get("productInfoList")
+            if not isinstance(product_info_list, list):
+                return _FlipkartParseResult(
+                    error_code="invalid_upstream_response",
+                    error_message="Flipkart Affiliate API returned a malformed 'productInfoList' field.",
+                )
             if not product_info_list:
-                return None
-            entry = product_info_list[0] if isinstance(product_info_list[0], dict) else {}
+                return _FlipkartParseResult()
+            if not isinstance(product_info_list[0], dict):
+                return _FlipkartParseResult(
+                    error_code="invalid_upstream_response",
+                    error_message="Flipkart Affiliate API returned a non-object item in 'productInfoList'.",
+                )
+            entry = product_info_list[0]
+
+        if "productBaseInfoV1" not in entry or entry.get("productBaseInfoV1") is None:
+            return _FlipkartParseResult()
 
         base_info = entry.get("productBaseInfoV1")
-        if not isinstance(base_info, dict) or not base_info:
-            return None
+        if not isinstance(base_info, dict):
+            return _FlipkartParseResult(
+                error_code="invalid_upstream_response",
+                error_message="Flipkart Affiliate API returned a malformed 'productBaseInfoV1' object.",
+            )
+
+        if not base_info:
+            return _FlipkartParseResult()
+
+        # Verify upstream product ID matches the requested PID (C4)
+        raw_returned_id = base_info.get("productId")
+        if raw_returned_id is not None:
+            returned_id = _to_optional_str(raw_returned_id)
+            if returned_id is None:
+                return _FlipkartParseResult(
+                    error_code="invalid_upstream_response",
+                    error_message="Flipkart Affiliate API returned a non-string Product ID.",
+                )
+            if returned_id.upper() != requested_pid.upper():
+                return _FlipkartParseResult(
+                    error_code="invalid_upstream_response",
+                    error_message=(
+                        f"Flipkart Affiliate API returned mismatched Product ID '{returned_id.upper()}' "
+                        f"for requested '{requested_pid.upper()}'."
+                    ),
+                )
+            product_id = returned_id.upper()
+        else:
+            product_id = requested_pid.upper()
 
         has_any_core_field = any(
             base_info.get(k) is not None
@@ -274,60 +371,92 @@ class FlipkartConnector(MarketplaceConnector):
             )
         )
         if not has_any_core_field:
-            return None
+            return _FlipkartParseResult()
 
-        category_info = entry.get("categorySpecificInfoV1") or {}
+        raw_category_info = entry.get("categorySpecificInfoV1")
+        category_info = raw_category_info if isinstance(raw_category_info, dict) else {}
 
-        image_urls_map = base_info.get("imageUrls") or {}
+        image_urls_map = base_info.get("imageUrls")
         image_urls: List[str] = []
         if isinstance(image_urls_map, dict):
             for key in ("400x400", "800x800", "200x200", "default"):
-                candidate = image_urls_map.get(key)
-                if isinstance(candidate, str) and candidate.strip():
-                    upgraded = _upgrade_image_url(candidate.strip())
+                candidate = _to_optional_str(image_urls_map.get(key))
+                if candidate:
+                    upgraded = _upgrade_image_url(candidate)
                     if upgraded not in image_urls:
                         image_urls.append(upgraded)
 
-        selling_obj = base_info.get("flipkartSellingPrice") or {}
-        special_obj = base_info.get("flipkartSpecialPrice") or {}
-        mrp_obj = base_info.get("maximumRetailPrice") or {}
+        selling_obj = base_info.get("flipkartSellingPrice")
+        selling_dict = selling_obj if isinstance(selling_obj, dict) else {}
+        special_obj = base_info.get("flipkartSpecialPrice")
+        special_dict = special_obj if isinstance(special_obj, dict) else {}
+        mrp_obj = base_info.get("maximumRetailPrice")
+        mrp_dict = mrp_obj if isinstance(mrp_obj, dict) else {}
+
+        selling_price = _to_decimal(selling_dict.get("amount"))
+        special_price = _to_decimal(special_dict.get("amount"))
+        mrp = _to_decimal(mrp_dict.get("amount"))
+        discount_pct = _to_float(base_info.get("discountPercentage"))
 
         currency = (
-            selling_obj.get("currency")
-            or special_obj.get("currency")
-            or mrp_obj.get("currency")
+            _to_optional_str(selling_dict.get("currency"))
+            or _to_optional_str(special_dict.get("currency"))
+            or _to_optional_str(mrp_dict.get("currency"))
             or self.currency
         )
 
-        price = NormalizedPrice(
-            currency=str(currency),
-            selling_price=_to_decimal(selling_obj.get("amount")),
-            special_price=_to_decimal(special_obj.get("amount")),
-            mrp=_to_decimal(mrp_obj.get("amount")),
-            discount_percentage=_to_float(base_info.get("discountPercentage")),
-        )
+        price: Optional[NormalizedPrice] = None
+        if any(v is not None for v in (selling_price, special_price, mrp)):
+            try:
+                price = NormalizedPrice(
+                    currency=currency,
+                    selling_price=selling_price,
+                    special_price=special_price,
+                    mrp=mrp,
+                    discount_percentage=discount_pct,
+                )
+            except ValidationError:
+                return _FlipkartParseResult(
+                    error_code="invalid_upstream_response",
+                    error_message="Flipkart Affiliate API returned invalid pricing values.",
+                )
 
-        raw_specs = category_info.get("keySpecs") if isinstance(category_info, dict) else []
-        key_specs = [str(s) for s in raw_specs] if isinstance(raw_specs, list) else []
+        raw_specs = category_info.get("keySpecs")
+        key_specs = [s.strip() for s in raw_specs if isinstance(s, str) and s.strip()] if isinstance(raw_specs, list) else []
 
         raw_offers = base_info.get("offers")
-        offers = [str(o) for o in raw_offers] if isinstance(raw_offers, list) else []
+        offers = [o.strip() for o in raw_offers if isinstance(o, str) and o.strip()] if isinstance(raw_offers, list) else []
 
-        product_id = str(base_info.get("productId") or fallback_pid).upper()
+        try:
+            normalized = NormalizedProduct(
+                marketplace_code=self.code,
+                marketplace_name=self.name,
+                external_product_id=product_id,
+                canonical_url=normalized_url,
+                title=_to_optional_str(base_info.get("title")),
+                brand=_to_optional_str(base_info.get("productBrand")),
+                description=_to_optional_str(base_info.get("productDescription")),
+                category_path=_to_optional_str(base_info.get("categoryPath")),
+                image_urls=image_urls,
+                key_specs=key_specs,
+                offers=offers,
+                price=price,
+                in_stock=_to_optional_bool(base_info.get("inStock")),
+                cod_available=_to_optional_bool(base_info.get("codAvailable")),
+            )
+        except ValidationError:
+            return _FlipkartParseResult(
+                error_code="invalid_upstream_response",
+                error_message="Flipkart Affiliate API returned product metadata that failed schema validation.",
+            )
 
-        return NormalizedProduct(
-            marketplace_code=self.code,
-            marketplace_name=self.name,
-            external_product_id=product_id,
-            canonical_url=normalized_url,
-            title=base_info.get("title"),
-            brand=base_info.get("productBrand"),
-            description=base_info.get("productDescription"),
-            category_path=base_info.get("categoryPath"),
-            image_urls=image_urls,
-            key_specs=key_specs,
-            offers=offers,
-            price=price,
-            in_stock=base_info.get("inStock"),
-            cod_available=base_info.get("codAvailable"),
-        )
+        return _FlipkartParseResult(product=normalized)
+
+    def _parse_flipkart_payload(
+        self,
+        payload: Dict[str, Any],
+        fallback_pid: str,
+        normalized_url: str,
+    ) -> Optional[NormalizedProduct]:
+        """Backward-compatible helper returning NormalizedProduct or None."""
+        return self._parse_flipkart_payload_safe(payload, fallback_pid, normalized_url).product

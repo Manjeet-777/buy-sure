@@ -7,9 +7,11 @@ from decimal import Decimal
 from enum import Enum
 from typing import List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.schemas.marketplace import ConnectorStatus
+
+MAX_PRICE_AMOUNT = Decimal("99999999999999.99")
 
 
 class DataSourceType(str, Enum):
@@ -39,6 +41,30 @@ class NormalizedPrice(BaseModel):
     special_price: Optional[Decimal] = None
     mrp: Optional[Decimal] = None
     discount_percentage: Optional[float] = None
+
+    @field_validator("selling_price", "special_price", "mrp")
+    @classmethod
+    def validate_positive_finite_price(cls, value: Optional[Decimal]) -> Optional[Decimal]:
+        if value is None:
+            return None
+        if not value.is_finite():
+            raise ValueError("Price must be a finite decimal number.")
+        if value <= 0:
+            raise ValueError("Price must be strictly positive.")
+        if value > MAX_PRICE_AMOUNT:
+            raise ValueError(f"Price exceeds maximum supported bound of {MAX_PRICE_AMOUNT}.")
+        return value
+
+    @field_validator("discount_percentage")
+    @classmethod
+    def validate_discount_percentage(cls, value: Optional[float]) -> Optional[float]:
+        if value is None:
+            return None
+        if value != value or value in (float("inf"), float("-inf")):
+            raise ValueError("Discount percentage must be finite.")
+        if value < 0 or value > 100:
+            raise ValueError("Discount percentage must be between 0 and 100.")
+        return value
 
 
 class NormalizedProduct(BaseModel):

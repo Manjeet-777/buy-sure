@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.exc import IntegrityError
 
 from app.api.health import router as health_router
 from app.api.routes.marketplaces import router as marketplaces_router
@@ -23,17 +24,22 @@ def _sync_marketplaces_table() -> None:
         for connector in registry.list_connectors():
             existing = db.get(MarketplaceRecord, connector.code)
             if existing is None:
-                db.add(
-                    MarketplaceRecord(
-                        code=connector.code,
-                        name=connector.name,
-                        country_code=connector.country_code,
-                        currency=connector.currency,
-                        connector_status=connector.get_status().value,
-                        allowed_domains=list(connector.allowed_domains),
-                    )
-                )
-            else:
+                try:
+                    with db.begin_nested():
+                        db.add(
+                            MarketplaceRecord(
+                                code=connector.code,
+                                name=connector.name,
+                                country_code=connector.country_code,
+                                currency=connector.currency,
+                                connector_status=connector.get_status().value,
+                                allowed_domains=list(connector.allowed_domains),
+                            )
+                        )
+                        db.flush()
+                except IntegrityError:
+                    existing = db.get(MarketplaceRecord, connector.code)
+            if existing is not None:
                 existing.name = connector.name
                 existing.country_code = connector.country_code
                 existing.currency = connector.currency
