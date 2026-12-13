@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { ApiRequestError, resolveProductUrl } from "@/lib/api";
 import type { ProductResolveResponse } from "@/lib/marketplaces";
@@ -139,6 +139,7 @@ export function ProductAnalysisView({
 }
 
 export function ProductAnalysisDashboard() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const activeUrl = (searchParams.get("url") || "").trim();
 
@@ -152,6 +153,20 @@ export function ProductAnalysisDashboard() {
   const runRetry = useCallback(() => {
     setRetryCount((n) => n + 1);
   }, []);
+
+  const handleDashboardSubmit = useCallback(
+    (submittedUrl: string) => {
+      if (loading) return;
+      if (submittedUrl === activeUrl) {
+        if (error) {
+          runRetry();
+        }
+        return;
+      }
+      router.push(`/analyze?url=${encodeURIComponent(submittedUrl)}`);
+    },
+    [activeUrl, error, loading, router, runRetry]
+  );
 
   useEffect(() => {
     if (!activeUrl) {
@@ -207,7 +222,13 @@ export function ProductAnalysisDashboard() {
         </Link>
 
         <div className="rounded-[14px] border border-[#E8ECE9] bg-[#F7F8F7] p-4 sm:p-5">
-          <ProductUrlInput key={activeUrl} initialUrl={activeUrl} compact />
+          <ProductUrlInput
+            key={activeUrl}
+            initialUrl={activeUrl}
+            compact
+            loading={loading}
+            onSubmitUrl={handleDashboardSubmit}
+          />
         </div>
       </div>
 

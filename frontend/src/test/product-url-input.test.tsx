@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ProductUrlInput } from "@/components/product-url-input";
 import { MarketplaceIndicators } from "@/components/marketplace-indicators";
+import { ApiRequestError, resolveProductUrl } from "@/lib/api";
 
 const pushMock = vi.fn();
 
@@ -41,6 +42,50 @@ describe("ProductUrlInput", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(
       /Only HTTPS product URLs are accepted/i
     );
+  });
+
+  it("prevents duplicate submission while loading", () => {
+    const onSubmitMock = vi.fn();
+    render(
+      <ProductUrlInput
+        initialUrl="https://www.flipkart.com/sample/p/itm1?pid=MOBSAMPLE00001"
+        loading
+        onSubmitUrl={onSubmitMock}
+      />
+    );
+    const input = screen.getByLabelText("Product URL");
+    fireEvent.submit(input.closest("form")!);
+    expect(onSubmitMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("resolveProductUrl", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("extracts FastAPI 422 validation error details into ApiRequestError", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          detail: [
+            {
+              type: "string_too_short",
+              loc: ["body", "url"],
+              msg: "String should have at least 1 character",
+            },
+          ],
+        }),
+        { status: 422, headers: { "Content-Type": "application/json" } }
+      )
+    );
+
+    await expect(resolveProductUrl("")).rejects.toMatchObject({
+      name: "ApiRequestError",
+      status: 422,
+      code: "string_too_short",
+      message: "String should have at least 1 character",
+    });
   });
 });
 

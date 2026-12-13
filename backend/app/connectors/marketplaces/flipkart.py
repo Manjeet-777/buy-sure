@@ -11,7 +11,7 @@ import httpx
 
 from app.connectors.base import MarketplaceConnector, utcnow
 from app.core.config import Settings, get_settings
-from app.core.security import ValidatedURL, create_safe_api_client
+from app.core.security import URLValidationError, ValidatedURL, create_safe_api_client
 from app.schemas.marketplace import ConnectorStatus
 from app.schemas.product import (
     DataSourceType,
@@ -31,6 +31,17 @@ def _to_decimal(value: Any) -> Optional[Decimal]:
     try:
         return Decimal(str(value))
     except (InvalidOperation, ValueError):
+        return None
+
+
+def _to_float(value: Any) -> Optional[float]:
+    if value is None or value == "":
+        return None
+    if isinstance(value, str):
+        value = value.strip().rstrip("%").strip()
+    try:
+        return float(value)
+    except (TypeError, ValueError):
         return None
 
 
@@ -134,6 +145,14 @@ class FlipkartConnector(MarketplaceConnector):
                         params={"id": pid},
                         headers=headers,
                     )
+        except URLValidationError:
+            return self.build_unavailable_response(
+                validated_url=validated_url,
+                external_product_id=pid,
+                status_code="upstream_configuration_error",
+                message="Flipkart Affiliate API base URL configuration is invalid.",
+                provider_name=self.integration_type,
+            )
         except httpx.TimeoutException:
             return self.build_unavailable_response(
                 validated_url=validated_url,
@@ -241,7 +260,20 @@ class FlipkartConnector(MarketplaceConnector):
             entry = product_info_list[0] if isinstance(product_info_list[0], dict) else {}
 
         base_info = entry.get("productBaseInfoV1")
-        if not isinstance(base_info, dict) or not base_info.get("title"):
+        if not isinstance(base_info, dict) or not base_info:
+            return None
+
+        has_any_core_field = any(
+            base_info.get(k) is not None
+            for k in (
+                "title",
+                "productId",
+                "flipkartSellingPrice",
+                "flipkartSpecialPrice",
+                "maximumRetailPrice",
+            )
+        )
+        if not has_any_core_field:
             return None
 
         category_info = entry.get("categorySpecificInfoV1") or {}
@@ -272,7 +304,7 @@ class FlipkartConnector(MarketplaceConnector):
             selling_price=_to_decimal(selling_obj.get("amount")),
             special_price=_to_decimal(special_obj.get("amount")),
             mrp=_to_decimal(mrp_obj.get("amount")),
-            discount_percentage=base_info.get("discountPercentage"),
+            discount_percentage=_to_float(base_info.get("discountPercentage")),
         )
 
         raw_specs = category_info.get("keySpecs") if isinstance(category_info, dict) else []

@@ -82,7 +82,7 @@ class PriceSnapshot(Base):
     mrp: Mapped[Optional[Decimal]] = mapped_column(Numeric(12, 2), nullable=True)
     in_stock: Mapped[Optional[bool]] = mapped_column(Boolean, nullable=True)
     data_source: Mapped[str] = mapped_column(String(32), nullable=False)
-    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, index=True)
 
     listing: Mapped[ProductListing] = relationship(back_populates="price_snapshots")
 
@@ -99,4 +99,4 @@ class ResolutionLog(Base):
     connector_status: Mapped[str] = mapped_column(String(32), nullable=False)
     data_source: Mapped[str] = mapped_column(String(32), nullable=False)
     message: Mapped[str] = mapped_column(String(512), nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, index=True)

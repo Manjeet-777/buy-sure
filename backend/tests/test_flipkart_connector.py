@@ -138,3 +138,73 @@ async def test_flipkart_upstream_error_mapping(http_status: int, expected_status
 
     assert res.resolved is False
     assert res.status_code == expected_status_code
+
+
+@pytest.mark.asyncio
+async def test_flipkart_partial_metadata_preserves_nulls_and_parses_discount_string() -> None:
+    payload = {
+        "productBaseInfoV1": {
+            "productId": "MOBPARTIAL0001",
+            "title": None,
+            "productBrand": None,
+            "flipkartSellingPrice": {"amount": 12999, "currency": "INR"},
+            "discountPercentage": "15%",
+            "inStock": None,
+        }
+    }
+    transport = httpx.MockTransport(lambda _req: httpx.Response(200, json=payload))
+    connector = FlipkartConnector(
+        settings=Settings(flipkart_affiliate_id="aff-123", flipkart_affiliate_token="tok-secret")
+    )
+    validated = validate_product_url(
+        "https://www.flipkart.com/sample/p/itm1?pid=MOBPARTIAL0001",
+        allowed_domains=connector.allowed_domains,
+    )
+    async with httpx.AsyncClient(base_url="https://affiliate-api.flipkart.net", transport=transport) as client:
+        res = await connector.resolve_product(validated, client=client)
+
+    assert res.resolved is True
+    assert res.product is not None
+    assert res.product.title is None
+    assert res.product.brand is None
+    assert res.product.in_stock is None
+    assert res.product.price is not None
+    assert res.product.price.discount_percentage == 15.0
+
+
+@pytest.mark.asyncio
+async def test_flipkart_timeout_returns_upstream_timeout() -> None:
+    def _timeout(_req: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("timed out")
+
+    transport = httpx.MockTransport(_timeout)
+    connector = FlipkartConnector(
+        settings=Settings(flipkart_affiliate_id="aff-123", flipkart_affiliate_token="tok-secret")
+    )
+    validated = validate_product_url(
+        "https://www.flipkart.com/sample/p/itm1?pid=MOBHQV9YZGYG64U7",
+        allowed_domains=connector.allowed_domains,
+    )
+    async with httpx.AsyncClient(base_url="https://affiliate-api.flipkart.net", transport=transport) as client:
+        res = await connector.resolve_product(validated, client=client)
+
+    assert res.resolved is False
+    assert res.status_code == "upstream_timeout"
+
+
+@pytest.mark.asyncio
+async def test_flipkart_invalid_base_url_returns_upstream_configuration_error() -> None:
+    connector = FlipkartConnector(
+        settings=Settings(
+            flipkart_affiliate_id="aff-123",
+            flipkart_affiliate_token="tok-secret",
+            flipkart_api_base_url="http://127.0.0.1:8080",
+        )
+    )
+    validated = validate_product_url(
+        "https://www.flipkart.com/sample/p/itm1?pid=MOBHQV9YZGYG64U7",
+        allowed_domains=connector.allowed_domains,
+    )
+    res = await connector.resolve_product(validated)
+    assert res.resolved is False
+    assert res.status_code == "upstream_configuration_error"

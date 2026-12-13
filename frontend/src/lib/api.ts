@@ -82,33 +82,57 @@ export async function fetchMarketplaces(
   return res.json();
 }
 
+const inFlightResolutions = new Map<string, Promise<ProductResolveResponse>>();
+
 export async function resolveProductUrl(
   url: string,
   signal?: AbortSignal
 ): Promise<ProductResolveResponse> {
-  const res = await fetchWithTimeout(`${API_BASE_URL}/api/v1/products/resolve`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ url }),
-    signal,
-  });
-
-  if (!res.ok) {
-    let detailMessage = "Product URL validation failed.";
-    let detailCode: string | undefined;
-    try {
-      const errBody = await res.json();
-      if (errBody?.detail && typeof errBody.detail === "object") {
-        detailMessage = errBody.detail.message || detailMessage;
-        detailCode = errBody.detail.code;
-      } else if (typeof errBody?.detail === "string") {
-        detailMessage = errBody.detail;
-      }
-    } catch {
-      // keep fallback error message
-    }
-    throw new ApiRequestError(detailMessage, res.status, detailCode);
+  const normalizedKey = url.trim();
+  if (!signal && inFlightResolutions.has(normalizedKey)) {
+    return inFlightResolutions.get(normalizedKey)!;
   }
 
-  return res.json();
+  const requestPromise = (async () => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/api/v1/products/resolve`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url: normalizedKey }),
+      signal,
+    });
+
+    if (!res.ok) {
+      let detailMessage = "Product URL validation failed.";
+      let detailCode: string | undefined;
+      try {
+        const errBody = await res.json();
+        if (Array.isArray(errBody?.detail) && errBody.detail.length > 0) {
+          const first = errBody.detail[0];
+          detailMessage = first?.msg || detailMessage;
+          detailCode = first?.type || "validation_error";
+        } else if (errBody?.detail && typeof errBody.detail === "object") {
+          detailMessage = errBody.detail.message || detailMessage;
+          detailCode = errBody.detail.code;
+        } else if (typeof errBody?.detail === "string") {
+          detailMessage = errBody.detail;
+        }
+      } catch {
+        // keep fallback error message
+      }
+      throw new ApiRequestError(detailMessage, res.status, detailCode);
+    }
+
+    return res.json();
+  })();
+
+  if (!signal) {
+    inFlightResolutions.set(normalizedKey, requestPromise);
+    try {
+      return await requestPromise;
+    } finally {
+      inFlightResolutions.delete(normalizedKey);
+    }
+  }
+
+  return requestPromise;
 }

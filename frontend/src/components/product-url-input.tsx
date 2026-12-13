@@ -10,12 +10,14 @@ import { cn } from "@/lib/utils";
 export interface ProductUrlInputProps {
   initialUrl?: string;
   compact?: boolean;
+  loading?: boolean;
   onSubmitUrl?: (normalizedUrl: string) => void;
 }
 
 export function ProductUrlInput({
   initialUrl = "",
   compact = false,
+  loading = false,
   onSubmitUrl,
 }: ProductUrlInputProps) {
   const router = useRouter();
@@ -23,12 +25,17 @@ export function ProductUrlInput({
   const [submittedError, setSubmittedError] = useState<string | null>(null);
   const [navigating, setNavigating] = useState(false);
 
+  const isBusy = navigating || loading;
   const detection = useMemo(() => detectMarketplaceFromInput(url), [url]);
   const trimmed = url.trim();
   const hasInput = trimmed.length > 0;
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isBusy) {
+      return;
+    }
+
     if (!trimmed) {
       setSubmittedError("Paste a product link from a supported marketplace.");
       return;
@@ -80,7 +87,7 @@ export function ProductUrlInput({
               setUrl(e.target.value);
               if (submittedError) setSubmittedError(null);
             }}
-            disabled={navigating}
+            disabled={isBusy}
             className={cn(
               "w-full rounded-[10px] bg-transparent pl-10 pr-3 text-[#17231F] placeholder:text-[#68736E]/75 focus:outline-none disabled:opacity-60",
               compact ? "h-10 text-sm" : "h-12 text-sm sm:text-[15px]"
@@ -91,10 +98,10 @@ export function ProductUrlInput({
         <Button
           type="submit"
           size={compact ? "md" : "lg"}
-          disabled={navigating || !hasInput}
+          disabled={isBusy || !hasInput}
           className="shrink-0 sm:min-w-[140px]"
         >
-          {navigating ? (
+          {isBusy ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
               Analyzing

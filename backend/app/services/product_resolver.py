@@ -6,6 +6,7 @@ from typing import Optional
 
 import httpx
 from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.connectors.registry import MarketplaceRegistry
@@ -36,20 +37,24 @@ class ProductResolverService:
 
     def _persist_resolution(self, db: Session, response: ProductResolveResponse) -> None:
         """Persist audit log and, when live metadata is available, normalized listing + price snapshot."""
-        log_entry = ResolutionLog(
-            submitted_url=response.normalized_url,
-            marketplace_code=response.marketplace_code,
-            external_product_id=response.external_product_id,
-            connector_status=response.provenance.connector_status.value,
-            data_source=response.provenance.data_source.value,
-            message=response.message[:512],
-        )
-        db.add(log_entry)
+        try:
+            log_entry = ResolutionLog(
+                submitted_url=response.normalized_url,
+                marketplace_code=response.marketplace_code,
+                external_product_id=response.external_product_id,
+                connector_status=response.provenance.connector_status.value,
+                data_source=response.provenance.data_source.value,
+                message=response.message[:512],
+            )
+            db.add(log_entry)
 
-        if response.resolved and response.product is not None and response.product.external_product_id:
-            self._upsert_listing_and_snapshot(db, response.product, response)
+            if response.resolved and response.product is not None and response.product.external_product_id:
+                self._upsert_listing_and_snapshot(db, response.product, response)
 
-        db.commit()
+            db.commit()
+        except SQLAlchemyError:
+            db.rollback()
+            raise
 
     def _upsert_listing_and_snapshot(
         self,

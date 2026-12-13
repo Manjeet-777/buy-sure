@@ -132,3 +132,21 @@ def test_persistence_when_live_product_resolved(tmp_path: Path) -> None:
         assert listing.external_product_id == "MOBPERSIST12345"
         assert listing.data_source == "live_api"
         assert float(snapshot.selling_price) == 15000.0
+
+
+def test_resolve_endpoint_handles_database_failure_with_503(tmp_path: Path, monkeypatch) -> None:
+    from sqlalchemy.exc import SQLAlchemyError
+
+    client, _ = _create_test_client(tmp_path)
+
+    def _fail_commit(self):
+        raise SQLAlchemyError("simulated db outage")
+
+    monkeypatch.setattr(Session, "commit", _fail_commit)
+
+    res = client.post(
+        "/api/v1/products/resolve",
+        json={"url": "https://www.amazon.in/dp/B0CHX1W1XY"},
+    )
+    assert res.status_code == 503
+    assert res.json()["detail"]["code"] == "database_error"

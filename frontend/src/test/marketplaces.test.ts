@@ -16,6 +16,9 @@ describe("detectMarketplaceFromInput", () => {
     expect(detectMarketplaceFromInput("http://www.flipkart.com/p/itm1").valid).toBe(false);
     expect(detectMarketplaceFromInput("https://evil-flipkart.com/p/itm1").valid).toBe(false);
     expect(detectMarketplaceFromInput("https://127.0.0.1/dp/B0CHX1W1XY").valid).toBe(false);
+    expect(detectMarketplaceFromInput("https://localhost/dp/B0CHX1W1XY").valid).toBe(false);
+    expect(detectMarketplaceFromInput("https://www.flipkart.com:8443/p/itm1").valid).toBe(false);
+    expect(detectMarketplaceFromInput("https://www.flipkart.com/p/itm 1").valid).toBe(false);
   });
 });
 

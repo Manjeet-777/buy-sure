@@ -188,6 +188,10 @@ export function detectMarketplaceFromInput(rawUrl: string): ClientURLDetection {
     return { valid: false, reason: "URL exceeds the 2048-character maximum limit." };
   }
 
+  if (/[\x00-\x1f\x7f\s]/.test(trimmed)) {
+    return { valid: false, reason: "Product URL cannot contain whitespace or control characters." };
+  }
+
   let parsed: URL;
   try {
     parsed = new URL(trimmed);
@@ -203,7 +207,21 @@ export function detectMarketplaceFromInput(rawUrl: string): ClientURLDetection {
     return { valid: false, reason: "Embedded credentials in URLs are not permitted." };
   }
 
+  if (parsed.port && parsed.port !== "443") {
+    return { valid: false, reason: "Non-standard ports are not permitted." };
+  }
+
   const host = parsed.hostname.toLowerCase().replace(/\.$/, "");
+  if (
+    host === "localhost" ||
+    host.endsWith(".local") ||
+    host.endsWith(".internal") ||
+    host.endsWith(".localhost") ||
+    /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host) ||
+    host.includes(":")
+  ) {
+    return { valid: false, reason: "Localhost, internal, and IP address URLs are not permitted." };
+  }
   for (const entry of CLIENT_ALLOWLIST) {
     if (entry.domains.includes(host)) {
       return {
