@@ -2,26 +2,57 @@
 
 from __future__ import annotations
 
+import asyncio
+import time
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
-from typing import Optional
+from typing import Dict, Optional, Tuple
 
 import httpx
+from anyio import to_thread
 from sqlalchemy import desc, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.connectors.registry import MarketplaceRegistry
+from app.core.config import Settings, get_settings
+from app.core.logging import get_logger
 from app.models.marketplace import MarketplaceRecord
 from app.models.product import PriceSnapshot, Product, ProductListing, ResolutionLog
-from app.schemas.product import NormalizedProduct, ProductResolveResponse
+from app.schemas.marketplace import ConnectorStatus
+from app.schemas.product import (
+    DataSourceType,
+    NormalizedPrice,
+    NormalizedProduct,
+    ProductResolveResponse,
+    ProvenanceMetadata,
+)
 from app.services.url_detector import detect_marketplace_url
+
+logger = get_logger("services.product_resolver")
 
 
 class ProductResolverService:
-    """Coordinates URL validation, connector execution, and DB persistence."""
+    """Coordinates URL validation, caching, connector execution, and DB persistence."""
 
-    def __init__(self, registry: MarketplaceRegistry) -> None:
+    _in_flight_locks: Dict[Tuple[str, str], asyncio.Lock] = {}
+
+    def __init__(self, registry: MarketplaceRegistry, settings: Optional[Settings] = None) -> None:
         self.registry = registry
+        self._settings = settings
+
+    @property
+    def settings(self) -> Settings:
+        return self._settings or getattr(self.registry, "settings", None) or get_settings()
+
+    @classmethod
+    def _get_lock(cls, marketplace_code: str, external_id: str) -> asyncio.Lock:
+        key = (marketplace_code, external_id)
+        lock = cls._in_flight_locks.get(key)
+        if lock is None:
+            lock = asyncio.Lock()
+            cls._in_flight_locks[key] = lock
+        return lock
 
     async def resolve(
         self,
@@ -29,13 +60,148 @@ class ProductResolverService:
         db: Optional[Session] = None,
         client: Optional[httpx.AsyncClient] = None,
     ) -> ProductResolveResponse:
+        started = time.monotonic()
         detected = detect_marketplace_url(raw_url, self.registry)
-        response = await detected.connector.resolve_product(detected.validated_url, client=client)
+        connector = detected.connector
+        external_id = connector.extract_product_id(detected.validated_url)
 
-        if db is not None:
-            self._persist_resolution(db, response)
+        cache_ttl = self.settings.cache_ttl_seconds
+        if db is not None and external_id and cache_ttl > 0:
+            lock = self._get_lock(connector.code, external_id)
+            async with lock:
+                cached_response = await to_thread.run_sync(
+                    self._get_cached_response,
+                    db,
+                    connector,
+                    detected.validated_url.normalized_url,
+                    external_id,
+                    cache_ttl,
+                )
+                if cached_response is not None:
+                    duration_ms = round((time.monotonic() - started) * 1000, 2)
+                    logger.info(
+                        "Product resolution served from cache",
+                        extra={
+                            "extra_fields": {
+                                "marketplace": connector.code,
+                                "product_id": external_id,
+                                "status_code": cached_response.status_code,
+                                "cached": True,
+                                "duration_ms": duration_ms,
+                            }
+                        },
+                    )
+                    return cached_response
 
+                response = await connector.resolve_product(detected.validated_url, client=client)
+                await to_thread.run_sync(self._persist_resolution, db, response)
+        else:
+            response = await connector.resolve_product(detected.validated_url, client=client)
+            if db is not None:
+                await to_thread.run_sync(self._persist_resolution, db, response)
+
+        duration_ms = round((time.monotonic() - started) * 1000, 2)
+        logger.info(
+            "Product resolution completed",
+            extra={
+                "extra_fields": {
+                    "marketplace": response.marketplace_code,
+                    "product_id": response.external_product_id,
+                    "status_code": response.status_code,
+                    "cached": False,
+                    "duration_ms": duration_ms,
+                }
+            },
+        )
         return response
+
+    def _get_cached_response(
+        self,
+        db: Session,
+        connector,
+        normalized_url: str,
+        external_id: str,
+        cache_ttl_seconds: int,
+    ) -> Optional[ProductResolveResponse]:
+        """Return cached ProductResolveResponse if a fresh live_api listing exists within TTL."""
+        listing = db.execute(
+            select(ProductListing).where(
+                ProductListing.marketplace_code == connector.code,
+                ProductListing.external_product_id == external_id,
+                ProductListing.data_source == DataSourceType.LIVE_API.value,
+            )
+        ).scalar_one_or_none()
+        if listing is None or listing.retrieved_at is None:
+            return None
+
+        retrieved_at = listing.retrieved_at
+        if retrieved_at.tzinfo is None:
+            retrieved_at = retrieved_at.replace(tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) - retrieved_at > timedelta(seconds=cache_ttl_seconds):
+            return None
+
+        latest_snapshot = db.execute(
+            select(PriceSnapshot)
+            .where(PriceSnapshot.listing_id == listing.id)
+            .order_by(desc(PriceSnapshot.observed_at))
+            .limit(1)
+        ).scalar_one_or_none()
+
+        price: Optional[NormalizedPrice] = None
+        if latest_snapshot is not None and any(
+            v is not None for v in (latest_snapshot.selling_price, latest_snapshot.special_price, latest_snapshot.mrp)
+        ):
+            price = NormalizedPrice(
+                currency=latest_snapshot.currency,
+                selling_price=latest_snapshot.selling_price,
+                special_price=latest_snapshot.special_price,
+                mrp=latest_snapshot.mrp,
+            )
+        elif listing.current_price is not None or listing.mrp is not None:
+            price = NormalizedPrice(
+                currency=listing.currency,
+                selling_price=listing.current_price,
+                mrp=listing.mrp,
+            )
+
+        meta = listing.raw_metadata if isinstance(listing.raw_metadata, dict) else {}
+        image_urls = list(meta.get("image_urls", []))
+        if not image_urls and listing.image_url:
+            image_urls = [listing.image_url]
+
+        normalized_product = NormalizedProduct(
+            marketplace_code=connector.code,
+            marketplace_name=connector.name,
+            external_product_id=listing.external_product_id,
+            canonical_url=listing.canonical_url or normalized_url,
+            title=listing.title,
+            brand=listing.brand,
+            description=listing.description,
+            category_path=listing.product.category_path if listing.product else None,
+            image_urls=image_urls,
+            key_specs=list(meta.get("key_specs", [])),
+            offers=list(meta.get("offers", [])),
+            price=price,
+            in_stock=listing.in_stock,
+        )
+
+        return ProductResolveResponse(
+            resolved=True,
+            status_code="resolved_cached",
+            message="Served cached product metadata within configured freshness TTL.",
+            marketplace_code=connector.code,
+            marketplace_name=connector.name,
+            external_product_id=listing.external_product_id,
+            normalized_url=normalized_url,
+            product=normalized_product,
+            provenance=ProvenanceMetadata(
+                data_source=DataSourceType.CACHED,
+                connector_status=connector.get_status(),
+                retrieved_at=retrieved_at,
+                provider_name=connector.integration_type,
+                notes="Served from cached catalog record within configured TTL.",
+            ),
+        )
 
     def _persist_resolution(self, db: Session, response: ProductResolveResponse) -> None:
         """Persist audit log and, when live metadata is available, normalized listing + price snapshot."""

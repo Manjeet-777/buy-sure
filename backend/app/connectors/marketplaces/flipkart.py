@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import time
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from typing import Any, Dict, List, Optional
@@ -13,7 +14,15 @@ from pydantic import ValidationError
 
 from app.connectors.base import MarketplaceConnector, utcnow
 from app.core.config import Settings, get_settings
-from app.core.security import URLValidationError, ValidatedURL, create_safe_api_client
+from app.core.logging import get_logger
+from app.core.rate_limit import outbound_rate_limiter
+from app.core.security import (
+    URLValidationError,
+    ValidatedURL,
+    create_safe_api_client,
+    validate_api_base_url,
+    validate_image_url,
+)
 from app.schemas.marketplace import ConnectorStatus
 from app.schemas.product import (
     MAX_PRICE_AMOUNT,
@@ -26,6 +35,7 @@ from app.schemas.product import (
 
 _PID_RE = re.compile(r"^[A-Z0-9]{8,32}$")
 _ITM_RE = re.compile(r"/p/(itm[a-zA-Z0-9]+)")
+logger = get_logger("connectors.flipkart")
 
 
 @dataclass(frozen=True)
@@ -164,15 +174,46 @@ class FlipkartConnector(MarketplaceConnector):
                 notes="Configure backend .env credentials to enable live Flipkart catalog lookup.",
             )
 
+        try:
+            validated_api_base = validate_api_base_url(
+                self.settings.flipkart_api_base_url,
+                self.settings.trusted_api_hosts,
+            )
+        except URLValidationError:
+            return self.build_unavailable_response(
+                validated_url=validated_url,
+                external_product_id=pid,
+                status_code="upstream_configuration_error",
+                message="Flipkart Affiliate API base URL configuration is invalid or untrusted.",
+                provider_name=self.integration_type,
+            )
+
+        if self.settings.rate_limit_enabled and not outbound_rate_limiter.allow(
+            self.code, self.settings.outbound_rate_limit_per_minute
+        ):
+            logger.warning(
+                "Outbound marketplace rate limit triggered",
+                extra={"extra_fields": {"marketplace": self.code, "product_id": pid, "status_code": "rate_limited"}},
+            )
+            return self.build_unavailable_response(
+                validated_url=validated_url,
+                external_product_id=pid,
+                status_code="rate_limited",
+                message="Outbound Flipkart API throttle limit reached. Please retry later.",
+                provider_name=self.integration_type,
+            )
+
         headers = {
             "Fk-Affiliate-Id": self.settings.flipkart_affiliate_id.strip(),
             "Fk-Affiliate-Token": self.settings.flipkart_affiliate_token.strip(),
         }
+        target_endpoint = f"https://{validated_api_base.hostname}/affiliate/1.0/product.json"
+        started = time.monotonic()
 
         try:
             if client is not None:
                 response = await client.get(
-                    "/affiliate/1.0/product.json",
+                    target_endpoint,
                     params={"id": pid},
                     headers=headers,
                 )
@@ -180,6 +221,7 @@ class FlipkartConnector(MarketplaceConnector):
                 async with create_safe_api_client(
                     self.settings.flipkart_api_base_url,
                     timeout_seconds=self.settings.request_timeout_seconds,
+                    trusted_hosts=self.settings.trusted_api_hosts,
                 ) as safe_client:
                     response = await safe_client.get(
                         "/affiliate/1.0/product.json",
@@ -195,6 +237,18 @@ class FlipkartConnector(MarketplaceConnector):
                 provider_name=self.integration_type,
             )
         except httpx.TimeoutException:
+            duration_ms = round((time.monotonic() - started) * 1000, 2)
+            logger.warning(
+                "Upstream API timeout",
+                extra={
+                    "extra_fields": {
+                        "marketplace": self.code,
+                        "product_id": pid,
+                        "status_code": "upstream_timeout",
+                        "duration_ms": duration_ms,
+                    }
+                },
+            )
             return self.build_unavailable_response(
                 validated_url=validated_url,
                 external_product_id=pid,
@@ -203,6 +257,18 @@ class FlipkartConnector(MarketplaceConnector):
                 provider_name=self.integration_type,
             )
         except httpx.HTTPError:
+            duration_ms = round((time.monotonic() - started) * 1000, 2)
+            logger.warning(
+                "Upstream API connection error",
+                extra={
+                    "extra_fields": {
+                        "marketplace": self.code,
+                        "product_id": pid,
+                        "status_code": "upstream_connection_error",
+                        "duration_ms": duration_ms,
+                    }
+                },
+            )
             return self.build_unavailable_response(
                 validated_url=validated_url,
                 external_product_id=pid,
@@ -210,6 +276,19 @@ class FlipkartConnector(MarketplaceConnector):
                 message="Unable to reach Flipkart Affiliate API.",
                 provider_name=self.integration_type,
             )
+
+        duration_ms = round((time.monotonic() - started) * 1000, 2)
+        logger.info(
+            "Upstream API response received",
+            extra={
+                "extra_fields": {
+                    "marketplace": self.code,
+                    "product_id": pid,
+                    "upstream_status": response.status_code,
+                    "duration_ms": duration_ms,
+                }
+            },
+        )
 
         if response.status_code in (401, 403):
             return self.build_unavailable_response(
@@ -382,9 +461,9 @@ class FlipkartConnector(MarketplaceConnector):
             for key in ("400x400", "800x800", "200x200", "default"):
                 candidate = _to_optional_str(image_urls_map.get(key))
                 if candidate:
-                    upgraded = _upgrade_image_url(candidate)
-                    if upgraded not in image_urls:
-                        image_urls.append(upgraded)
+                    validated_img = validate_image_url(candidate, self.settings.trusted_image_cdn_hosts)
+                    if validated_img and validated_img not in image_urls:
+                        image_urls.append(validated_img)
 
         selling_obj = base_info.get("flipkartSellingPrice")
         selling_dict = selling_obj if isinstance(selling_obj, dict) else {}

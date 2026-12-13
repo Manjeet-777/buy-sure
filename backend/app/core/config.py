@@ -1,8 +1,10 @@
 """Application configuration loaded exclusively from environment variables."""
 
+import json
 from functools import lru_cache
 from pathlib import Path
 from typing import List
+from urllib.parse import urlsplit
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -31,8 +33,29 @@ class Settings(BaseSettings):
     # Database: PostgreSQL in production (postgresql+psycopg://...), SQLite allowed for local dev/tests
     database_url: str = "sqlite:///./buysure_dev.db"
 
-    # Outbound HTTP safety
-    request_timeout_seconds: float = 10.0
+    # Outbound HTTP safety & limits
+    request_timeout_seconds: float = Field(default=10.0, gt=0.0, le=60.0)
+    max_request_body_bytes: int = Field(default=16384, ge=1024, le=1_048_576)
+
+    # Rate limiting & caching
+    rate_limit_enabled: bool = True
+    rate_limit_requests_per_minute: int = Field(default=30, ge=1, le=10_000)
+    outbound_rate_limit_per_minute: int = Field(default=20, ge=1, le=10_000)
+    cache_ttl_seconds: int = Field(default=300, ge=0, le=86_400)
+
+    # Trusted API and CDN host allowlists (S5)
+    trusted_api_hosts: List[str] = Field(default_factory=lambda: ["affiliate-api.flipkart.net"])
+    trusted_image_cdn_hosts: List[str] = Field(
+        default_factory=lambda: [
+            "img.fkcdn.com",
+            "rukminim1.flixcart.com",
+            "rukminim2.flixcart.com",
+            "rukminim3.flixcart.com",
+            "m.media-amazon.com",
+            "images-eu.ssl-images-amazon.com",
+            "images-na.ssl-images-amazon.com",
+        ]
+    )
 
     # Flipkart Affiliate API
     flipkart_affiliate_id: str = ""
@@ -54,10 +77,34 @@ class Settings(BaseSettings):
     @classmethod
     def parse_cors_origins(cls, value: object) -> List[str]:
         if isinstance(value, str):
-            return [origin.strip() for origin in value.split(",") if origin.strip()]
-        if isinstance(value, list):
-            return [str(origin).strip() for origin in value if str(origin).strip()]
-        return ["http://localhost:3000"]
+            trimmed = value.strip()
+            if not trimmed:
+                raise ValueError("CORS_ORIGINS cannot be empty.")
+            if trimmed.startswith("["):
+                try:
+                    parsed = json.loads(trimmed)
+                except json.JSONDecodeError as exc:
+                    raise ValueError("CORS_ORIGINS JSON value is malformed.") from exc
+                if not isinstance(parsed, list):
+                    raise ValueError("CORS_ORIGINS JSON value must be a list of origin strings.")
+                origins = [str(origin).strip() for origin in parsed if str(origin).strip()]
+            else:
+                origins = [origin.strip() for origin in trimmed.split(",") if origin.strip()]
+        elif isinstance(value, list):
+            origins = [str(origin).strip() for origin in value if str(origin).strip()]
+        else:
+            raise ValueError("CORS_ORIGINS must be a comma-separated string or JSON array.")
+
+        if not origins:
+            raise ValueError("CORS_ORIGINS must include at least one valid origin.")
+
+        for origin in origins:
+            if "*" in origin:
+                raise ValueError(f"Wildcard CORS origin '{origin}' is not permitted.")
+            parts = urlsplit(origin)
+            if parts.scheme not in ("http", "https") or not parts.netloc or parts.path not in ("", "/"):
+                raise ValueError(f"Invalid CORS origin '{origin}'. Expected scheme://host[:port].")
+        return origins
 
     @property
     def flipkart_configured(self) -> bool:

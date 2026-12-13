@@ -6,12 +6,69 @@ import ipaddress
 import re
 from dataclasses import dataclass
 from typing import Iterable, Optional
-from urllib.parse import SplitResult, urlsplit
+from urllib.parse import SplitResult, parse_qsl, urlencode, urlsplit
 
 import httpx
 
 MAX_URL_LENGTH = 2048
 _CONTROL_CHAR_RE = re.compile(r"[\x00-\x1f\x7f]")
+
+_TRACKING_PARAM_PREFIXES = ("utm_", "pf_rd_", "pd_rd_", "affextparam", "otracker")
+_SENSITIVE_OR_TRACKING_PARAMS = frozenset(
+    {
+        "fbclid",
+        "gclid",
+        "msclkid",
+        "igshid",
+        "mc_cid",
+        "mc_eid",
+        "ref",
+        "ref_",
+        "qid",
+        "sr",
+        "keywords",
+        "ssid",
+        "ppt",
+        "ppn",
+        "lid",
+        "affid",
+        "token",
+        "access_token",
+        "auth",
+        "auth_token",
+        "session",
+        "session_id",
+        "sessionid",
+        "sid",
+        "jsessionid",
+        "secret",
+        "api_key",
+        "apikey",
+        "signature",
+        "sig",
+        "code",
+        "state",
+    }
+)
+
+
+def sanitize_query_string(raw_query: str) -> str:
+    """Strip tracking, session, auth, and token parameters while preserving product identifiers."""
+    if not raw_query:
+        return ""
+    kept: list[tuple[str, str]] = []
+    for key, value in parse_qsl(raw_query, keep_blank_values=False):
+        lowered = key.strip().lower()
+        if not lowered:
+            continue
+        if lowered in _SENSITIVE_OR_TRACKING_PARAMS:
+            continue
+        if any(lowered.startswith(prefix) for prefix in _TRACKING_PARAM_PREFIXES):
+            continue
+        if any(marker in lowered for marker in ("token", "session", "secret", "password", "auth")):
+            continue
+        kept.append((key, value))
+    return urlencode(kept)
 
 
 class URLValidationError(ValueError):
@@ -116,9 +173,10 @@ def validate_product_url(raw_url: str, allowed_domains: Optional[Iterable[str]] 
                 f"Hostname '{hostname}' is not in the supported marketplace allowlist.",
             )
 
+    sanitized_query = sanitize_query_string(parsed.query)
     normalized_url = f"https://{hostname}{parsed.path or '/'}"
-    if parsed.query:
-        normalized_url = f"{normalized_url}?{parsed.query}"
+    if sanitized_query:
+        normalized_url = f"{normalized_url}?{sanitized_query}"
 
     return ValidatedURL(
         raw_url=raw_url,
@@ -126,18 +184,43 @@ def validate_product_url(raw_url: str, allowed_domains: Optional[Iterable[str]] 
         scheme=scheme,
         hostname=hostname,
         path=parsed.path or "/",
-        query=parsed.query,
+        query=sanitized_query,
         parsed=parsed,
     )
 
 
-def create_safe_api_client(base_url: str, timeout_seconds: float = 10.0) -> httpx.AsyncClient:
+def validate_image_url(raw_url: str, allowed_hosts: Iterable[str]) -> Optional[str]:
+    """Validate an upstream product image URL against an approved HTTPS CDN host allowlist."""
+    if not isinstance(raw_url, str):
+        return None
+    candidate = raw_url.strip()
+    if not candidate:
+        return None
+    if candidate.startswith("http://img.fkcdn.com/") or candidate.startswith("http://rukminim"):
+        candidate = "https://" + candidate[len("http://") :]
+    try:
+        validated = validate_product_url(candidate, allowed_domains=allowed_hosts)
+    except URLValidationError:
+        return None
+    return validated.normalized_url
+
+
+def validate_api_base_url(base_url: str, trusted_hosts: Iterable[str]) -> ValidatedURL:
+    """Validate an upstream API base URL against explicitly trusted API hosts."""
+    return validate_product_url(base_url, allowed_domains=trusted_hosts)
+
+
+def create_safe_api_client(
+    base_url: str,
+    timeout_seconds: float = 10.0,
+    trusted_hosts: Optional[Iterable[str]] = None,
+) -> httpx.AsyncClient:
     """
     Create an HTTPX AsyncClient locked to an explicit HTTPS API base URL.
 
     Redirects are disabled by default to prevent open-redirect SSRF pivots.
     """
-    validated = validate_product_url(base_url)
+    validated = validate_product_url(base_url, allowed_domains=trusted_hosts)
     return httpx.AsyncClient(
         base_url=f"https://{validated.hostname}",
         timeout=httpx.Timeout(timeout_seconds),

@@ -1,7 +1,9 @@
 # Environment & Secrets
 .env
+backend/.env
 .env.local
 .env.*.local
+frontend/.env*.local
 *.pem
 *.key
 
@@ -14,9 +16,12 @@ venv/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.coverage
+htmlcov/
 *.egg-info/
 dist/
 build/
+backend/alembic/versions/*.pyc
 
 # Node / Next.js
 node_modules/
@@ -29,6 +34,9 @@ npm-debug.log*
 
 # Databases & Local Data
 *.db
+*.db-journal
+*.db-wal
+*.db-shm
 *.sqlite
 *.sqlite3
 research/datasets/*.csv

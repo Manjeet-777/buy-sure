@@ -155,8 +155,8 @@ def test_c2_normalized_price_schema_rejects_invalid_values(bad_decimal: Decimal)
 @pytest.mark.asyncio
 async def test_c3_partial_response_preserves_existing_data_and_prevents_empty_snapshots(tmp_path: Path) -> None:
     session_factory = _make_session_factory(tmp_path)
-    settings = Settings(flipkart_affiliate_id="aff-1", flipkart_affiliate_token="tok-1")
-    service = ProductResolverService(registry=MarketplaceRegistry(settings=settings))
+    settings = Settings(flipkart_affiliate_id="aff-1", flipkart_affiliate_token="tok-1", cache_ttl_seconds=0)
+    service = ProductResolverService(registry=MarketplaceRegistry(settings=settings), settings=settings)
 
     full_payload = {
         "productBaseInfoV1": {
@@ -211,8 +211,8 @@ async def test_c3_partial_response_preserves_existing_data_and_prevents_empty_sn
 @pytest.mark.asyncio
 async def test_c3_duplicate_price_snapshot_prevented_and_history_preserved(tmp_path: Path) -> None:
     session_factory = _make_session_factory(tmp_path)
-    settings = Settings(flipkart_affiliate_id="aff-1", flipkart_affiliate_token="tok-1")
-    service = ProductResolverService(registry=MarketplaceRegistry(settings=settings))
+    settings = Settings(flipkart_affiliate_id="aff-1", flipkart_affiliate_token="tok-1", cache_ttl_seconds=0)
+    service = ProductResolverService(registry=MarketplaceRegistry(settings=settings), settings=settings)
 
     payload_20k = {
         "productBaseInfoV1": {
