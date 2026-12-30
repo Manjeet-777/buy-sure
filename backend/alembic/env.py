@@ -9,8 +9,10 @@ from sqlalchemy import engine_from_config, pool
 
 from app.core.config import get_settings
 from app.models.base import Base
+import app.models.catalog  # noqa: F401
 import app.models.marketplace  # noqa: F401
 import app.models.product  # noqa: F401
+import app.models.review  # noqa: F401
 
 config = context.config
 

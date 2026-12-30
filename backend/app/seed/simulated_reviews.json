@@ -1,0 +1,95 @@
+{
+  "oneplus-13r-12gb-256gb": [
+    {"id": "sim-op13r-01", "text": "Performance is super fast for gaming and charging finishes in under 35 minutes.", "language_hint": "en"},
+    {"id": "sim-op13r-02", "text": "Battery backup easily lasts a full day and the display is bright outdoors.", "language_hint": "en"},
+    {"id": "sim-op13r-03", "text": "Software is smooth and build quality feels solid in hand.", "language_hint": "en"},
+    {"id": "sim-op13r-04", "text": "Camera night photos are average compared to the price, slightly soft.", "language_hint": "en"},
+    {"id": "sim-op13r-05", "text": "Gaming mein heating thoda feel hota hai after 40 minutes, lekin performance smooth hai.", "language_hint": "hinglish"},
+    {"id": "sim-op13r-06", "text": "कैमरा ठीक है लेकिन रात की फोटो औसत है, बैटरी और चार्जिंग बहुत बढ़िया है।", "language_hint": "hi"}
+  ],
+  "nothing-phone-2a-8gb-128gb": [
+    {"id": "sim-np2a-01", "text": "Clean software with zero bloatware and smooth daily performance.", "language_hint": "en"},
+    {"id": "sim-np2a-02", "text": "Display brightness and battery life are good for normal usage.", "language_hint": "en"},
+    {"id": "sim-np2a-03", "text": "Build quality plastic back scratches easily without a case.", "language_hint": "en"},
+    {"id": "sim-np2a-04", "text": "Charging speed is slow and charger is missing from the box.", "language_hint": "en"},
+    {"id": "sim-np2a-05", "text": "Software bohot clean hai lekin charging bohot slow hai aur camera inconsistent hai.", "language_hint": "hinglish"},
+    {"id": "sim-np2a-06", "text": "स्क्रीन अच्छी है पर चार्जिंग धीमी है।", "language_hint": "hi"}
+  ],
+  "samsung-galaxy-a55-5g-8gb-128gb": [
+    {"id": "sim-a55-01", "text": "Build quality is premium with metal frame and display colors are crisp.", "language_hint": "en"},
+    {"id": "sim-a55-02", "text": "Camera stabilization is reliable and software updates are regular.", "language_hint": "en"},
+    {"id": "sim-a55-03", "text": "Charging speed is slow at 25W and battery takes over an hour.", "language_hint": "en"},
+    {"id": "sim-a55-04", "text": "Phone is heavy and performance lags slightly in heavy games.", "language_hint": "en"},
+    {"id": "sim-a55-05", "text": "Display aur build quality mast hai lekin charging bohot slow hai aur price thoda mehnga hai.", "language_hint": "hinglish"},
+    {"id": "sim-a55-06", "text": "कैमरा और सॉफ्टवेयर अच्छा है लेकिन चार्जिंग बहुत धीमी है।", "language_hint": "hi"}
+  ],
+  "redmi-note-13-pro-5g-8gb-128gb": [
+    {"id": "sim-rn13p-01", "text": "Display is bright and sharp, and fast charging is impressive.", "language_hint": "en"},
+    {"id": "sim-rn13p-02", "text": "Camera daylight shots are sharp for this budget.", "language_hint": "en"},
+    {"id": "sim-rn13p-03", "text": "Software has bloatware ads and battery drain is noticeable on 5G.", "language_hint": "en"},
+    {"id": "sim-rn13p-04", "text": "Heating issue while recording 4K video and battery drains fast.", "language_hint": "en"},
+    {"id": "sim-rn13p-05", "text": "Software mein ads bohot hain aur battery drain jaldi hoti hai, garam bhi hota hai.", "language_hint": "hinglish"},
+    {"id": "sim-rn13p-06", "text": "डिस्प्ले बढ़िया है लेकिन सॉफ्टवेयर और बैटरी ड्रेन की समस्या है।", "language_hint": "hi"}
+  ],
+  "lg-ultragear-27gn800-b-27": [
+    {"id": "sim-lg27-01", "text": "Display quality is sharp with QHD resolution and 144Hz refresh rate feels super smooth.", "language_hint": "en"},
+    {"id": "sim-lg27-02", "text": "Response time is fast with zero noticeable ghosting in FPS games.", "language_hint": "en"},
+    {"id": "sim-lg27-03", "text": "Colour accuracy is good for photo editing out of the box.", "language_hint": "en"},
+    {"id": "sim-lg27-04", "text": "Ergonomics are poor because the stand has no height adjustment, only tilt.", "language_hint": "en"},
+    {"id": "sim-lg27-05", "text": "Connectivity has 2 HDMI and DisplayPort, works fine, no built-in speakers.", "language_hint": "en"},
+    {"id": "sim-lg27-06", "text": "Refresh rate aur response time mast hai lekin stand ergonomics kharab hai, height adjust nahi hoti.", "language_hint": "hinglish"}
+  ],
+  "acer-nitro-vg271u-m3-27": [
+    {"id": "sim-acer27-01", "text": "180Hz refresh rate and fast response time make gaming very smooth for the price.", "language_hint": "en"},
+    {"id": "sim-acer27-02", "text": "Display quality and colour accuracy are good after slight calibration.", "language_hint": "en"},
+    {"id": "sim-acer27-03", "text": "Brightness is dim in sunlit rooms at 250 nits.", "language_hint": "en"},
+    {"id": "sim-acer27-04", "text": "Ergonomics are basic with a wobbly tilt-only stand and weak speakers.", "language_hint": "en"},
+    {"id": "sim-acer27-05", "text": "Brightness thodi kam hai din mein aur stand ergonomics basic hai, lekin refresh rate zabardast hai.", "language_hint": "hinglish"},
+    {"id": "sim-acer27-06", "text": "ब्राइटनेस कम है लेकिन गेमिंग के लिए रिफ्रेश रेट बहुत अच्छा है।", "language_hint": "hi"}
+  ],
+  "dell-s2721hn-27": [
+    {"id": "sim-dell27-01", "text": "Display quality and colour accuracy are clean for office work and movies.", "language_hint": "en"},
+    {"id": "sim-dell27-02", "text": "Brightness is comfortable indoors and 75Hz refresh rate is decent for daily work.", "language_hint": "en"},
+    {"id": "sim-dell27-03", "text": "Connectivity is limited with only two HDMI ports and no DisplayPort.", "language_hint": "en"},
+    {"id": "sim-dell27-04", "text": "Ergonomics lack height adjustment and response time is average for fast games.", "language_hint": "en"},
+    {"id": "sim-dell27-05", "text": "Office ke liye display quality achha hai lekin connectivity mein DisplayPort nahi hai aur stand adjust nahi hota.", "language_hint": "hinglish"}
+  ],
+  "benq-gw2480-24": [
+    {"id": "sim-benq24-01", "text": "Display quality with eye-care brightness sensor is comfortable for long coding hours.", "language_hint": "en"},
+    {"id": "sim-benq24-02", "text": "Connectivity is great with HDMI, DisplayPort, and VGA ports.", "language_hint": "en"},
+    {"id": "sim-benq24-03", "text": "60Hz refresh rate and 5ms response time are basic, not meant for competitive gaming.", "language_hint": "en"},
+    {"id": "sim-benq24-04", "text": "Ergonomics are limited to tilt only and built-in speakers sound tinny.", "language_hint": "en"},
+    {"id": "sim-benq24-05", "text": "Coding aur padhai ke liye display quality sahi hai, connectivity bhi achhi hai.", "language_hint": "hinglish"},
+    {"id": "sim-benq24-06", "text": "आंखों के लिए डिस्प्ले बहुत आरामदायक है और कनेक्टिविटी अच्छी है।", "language_hint": "hi"}
+  ],
+  "sony-wh-1000xm5": [
+    {"id": "sim-xm5-01", "text": "ANC is class-leading and sound quality is detailed and balanced.", "language_hint": "en"},
+    {"id": "sim-xm5-02", "text": "Microphone call clarity is crisp even in noisy traffic.", "language_hint": "en"},
+    {"id": "sim-xm5-03", "text": "Battery easily lasts 30 hours and multipoint connectivity switches smoothly.", "language_hint": "en"},
+    {"id": "sim-xm5-04", "text": "Durability concern: the hinge feels fragile and headphones do not fold compactly.", "language_hint": "en"},
+    {"id": "sim-xm5-05", "text": "ANC aur microphone call quality zabardast hai, lekin durability aur hinge thoda fragile lagta hai.", "language_hint": "hinglish"},
+    {"id": "sim-xm5-06", "text": "साउंड क्वालिटी और एएनसी शानदार है, बैटरी भी बहुत अच्छी चलती है।", "language_hint": "hi"}
+  ],
+  "sennheiser-accentum-wireless": [
+    {"id": "sim-senn-01", "text": "Sound quality is clean and natural with great vocal clarity.", "language_hint": "en"},
+    {"id": "sim-senn-02", "text": "Battery life reaches nearly 50 hours and connectivity with multipoint works reliably.", "language_hint": "en"},
+    {"id": "sim-senn-03", "text": "Comfort is tight initially due to strong clamping force on larger heads.", "language_hint": "en"},
+    {"id": "sim-senn-04", "text": "ANC is decent indoors but weaker than flagship models on flights.", "language_hint": "en"},
+    {"id": "sim-senn-05", "text": "Sound quality aur battery mast hai, bas comfort thoda tight hai shuru mein.", "language_hint": "hinglish"}
+  ],
+  "jbl-tune-770nc": [
+    {"id": "sim-jbl770-01", "text": "Battery lasts nearly a week and Bluetooth 5.3 connectivity is rock solid.", "language_hint": "en"},
+    {"id": "sim-jbl770-02", "text": "Sound quality has punchy bass and ANC handles fan noise well.", "language_hint": "en"},
+    {"id": "sim-jbl770-03", "text": "Comfort suffers because earcups are narrow and feel tight during long sessions.", "language_hint": "en"},
+    {"id": "sim-jbl770-04", "text": "Microphone quality is average outdoors in wind.", "language_hint": "en"},
+    {"id": "sim-jbl770-05", "text": "Battery aur connectivity bohot achhi hai lekin earcup comfort tight hai aur mic average hai.", "language_hint": "hinglish"}
+  ],
+  "boat-rockerz-450": [
+    {"id": "sim-boat450-01", "text": "Sound quality has decent bass for the budget price.", "language_hint": "en"},
+    {"id": "sim-boat450-02", "text": "Comfort is poor after 45 minutes because on-ear pads press hard on ears.", "language_hint": "en"},
+    {"id": "sim-boat450-03", "text": "Microphone is muffled on calls and connectivity drops occasionally on Bluetooth 4.2.", "language_hint": "en"},
+    {"id": "sim-boat450-04", "text": "Durability issue: plastic headband cracked within four months and battery drains fast.", "language_hint": "en"},
+    {"id": "sim-boat450-05", "text": "Price ke hisaab se sound thik hai lekin comfort, microphone aur durability bohot kharab hai.", "language_hint": "hinglish"},
+    {"id": "sim-boat450-06", "text": "प्लास्टिक बिल्ड और माइक्रोफोन खराब है, कानों में दर्द होता है।", "language_hint": "hi"}
+  ]
+}

@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import asyncio
 import re
 import time
 from dataclasses import dataclass
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from typing import Any, Dict, List, Optional
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, parse_qsl, urlencode, urlsplit, urlunsplit
 
 import httpx
 from pydantic import ValidationError
@@ -26,6 +27,7 @@ from app.core.security import (
 from app.schemas.marketplace import ConnectorStatus
 from app.schemas.product import (
     MAX_PRICE_AMOUNT,
+    PRICE_QUANT,
     DataSourceType,
     NormalizedPrice,
     NormalizedProduct,
@@ -67,7 +69,7 @@ def _to_optional_bool(value: Any) -> Optional[bool]:
 
 
 def _to_decimal(value: Any) -> Optional[Decimal]:
-    """Parse finite positive price Decimal within safe PostgreSQL Numeric bounds."""
+    """Parse finite positive price Decimal quantized to 2 decimal places."""
     if value is None or isinstance(value, bool) or value == "":
         return None
     try:
@@ -76,7 +78,7 @@ def _to_decimal(value: Any) -> Optional[Decimal]:
         return None
     if not parsed.is_finite() or parsed <= 0 or parsed > MAX_PRICE_AMOUNT:
         return None
-    return parsed
+    return parsed.quantize(PRICE_QUANT, rounding=ROUND_HALF_UP)
 
 
 def _to_float(value: Any) -> Optional[float]:
@@ -110,9 +112,9 @@ class FlipkartConnector(MarketplaceConnector):
     name = "Flipkart"
     country_code = "IN"
     currency = "INR"
-    allowed_domains = ("www.flipkart.com", "flipkart.com", "m.flipkart.com", "dl.flipkart.com")
+    allowed_domains = ("www.flipkart.com", "1.www.flipkart.com", "flipkart.com", "m.flipkart.com", "dl.flipkart.com", "fkrt.it")
     integration_type = "Flipkart Affiliate API v1.0"
-    notes = "Live catalog lookup via affiliate-api.flipkart.net when FLIPKART_AFFILIATE_ID and FLIPKART_AFFILIATE_TOKEN are configured."
+    notes = "Live catalog lookup via affiliate-api.flipkart.net when FLIPKART_ENABLED=true and credentials are configured."
 
     def __init__(self, settings: Optional[Settings] = None) -> None:
         self._settings = settings
@@ -122,7 +124,28 @@ class FlipkartConnector(MarketplaceConnector):
         return self._settings or get_settings()
 
     def get_status(self) -> ConnectorStatus:
-        return ConnectorStatus.LIVE if self.settings.flipkart_configured else ConnectorStatus.CREDENTIALS_REQUIRED
+        if not self.settings.flipkart_configured:
+            return ConnectorStatus.CREDENTIALS_REQUIRED
+        if not self.settings.flipkart_enabled:
+            return ConnectorStatus.DISABLED
+        return ConnectorStatus.LIVE
+
+    def build_affiliate_url(self, api_product_url: Optional[str], fallback_url: str) -> Optional[str]:
+        """Build a safe Flipkart affiliate link using only the tracking ID (never the secret token)."""
+        affid = self.settings.flipkart_affiliate_id.strip()
+        candidate = (api_product_url or "").strip() or fallback_url
+        try:
+            parts = urlsplit(candidate)
+            if parts.scheme != "https" or not parts.hostname:
+                parts = urlsplit(fallback_url)
+            if not parts.hostname or parts.hostname.lower().rstrip(".") not in self.allowed_domains:
+                return None
+            query_items = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=False) if k.lower() != "affid"]
+            if affid:
+                query_items.append(("affid", affid))
+            return urlunsplit(("https", parts.hostname.lower().rstrip("."), parts.path or "/", urlencode(query_items), ""))
+        except ValueError:
+            return None
 
     def extract_product_id(self, validated_url: ValidatedURL) -> Optional[str]:
         """Extract Flipkart PID from ?pid=... query parameter if present and well-formed."""
@@ -171,7 +194,20 @@ class FlipkartConnector(MarketplaceConnector):
                     "(FLIPKART_AFFILIATE_ID, FLIPKART_AFFILIATE_TOKEN) are not configured on the backend."
                 ),
                 provider_name=self.integration_type,
-                notes="Configure backend .env credentials to enable live Flipkart catalog lookup.",
+                notes="Configure backend .env credentials and set FLIPKART_ENABLED=true to enable live lookup.",
+            )
+
+        if not self.settings.flipkart_enabled:
+            return self.build_unavailable_response(
+                validated_url=validated_url,
+                external_product_id=pid,
+                status_code="connector_disabled",
+                message=(
+                    "Flipkart URL validated and Product ID extracted, but the Flipkart connector is disabled "
+                    "(set FLIPKART_ENABLED=true after verifying affiliate program permissions)."
+                ),
+                provider_name=self.integration_type,
+                notes="No outbound request was sent.",
             )
 
         try:
@@ -210,41 +246,66 @@ class FlipkartConnector(MarketplaceConnector):
         target_endpoint = f"https://{validated_api_base.hostname}/affiliate/1.0/product.json"
         started = time.monotonic()
 
-        try:
-            if client is not None:
-                response = await client.get(
-                    target_endpoint,
-                    params={"id": pid},
-                    headers=headers,
-                )
-            else:
-                async with create_safe_api_client(
-                    self.settings.flipkart_api_base_url,
-                    timeout_seconds=self.settings.request_timeout_seconds,
-                    trusted_hosts=self.settings.trusted_api_hosts,
-                ) as safe_client:
-                    response = await safe_client.get(
-                        "/affiliate/1.0/product.json",
+        max_attempts = 3
+        response: Optional[httpx.Response] = None
+        last_exc: Optional[Exception] = None
+
+        for attempt in range(1, max_attempts + 1):
+            try:
+                if client is not None:
+                    response = await client.get(
+                        target_endpoint,
                         params={"id": pid},
                         headers=headers,
                     )
-        except URLValidationError:
-            return self.build_unavailable_response(
-                validated_url=validated_url,
-                external_product_id=pid,
-                status_code="upstream_configuration_error",
-                message="Flipkart Affiliate API base URL configuration is invalid.",
-                provider_name=self.integration_type,
-            )
-        except httpx.TimeoutException:
+                else:
+                    async with create_safe_api_client(
+                        self.settings.flipkart_api_base_url,
+                        timeout_seconds=self.settings.request_timeout_seconds,
+                        trusted_hosts=self.settings.trusted_api_hosts,
+                    ) as safe_client:
+                        response = await safe_client.get(
+                            "/affiliate/1.0/product.json",
+                            params={"id": pid},
+                            headers=headers,
+                        )
+                if response.status_code in (502, 503, 504) and attempt < max_attempts:
+                    await asyncio.sleep(0.05 * attempt)
+                    continue
+                break
+            except URLValidationError:
+                return self.build_unavailable_response(
+                    validated_url=validated_url,
+                    external_product_id=pid,
+                    status_code="upstream_configuration_error",
+                    message="Flipkart Affiliate API base URL configuration is invalid.",
+                    provider_name=self.integration_type,
+                )
+            except (httpx.TimeoutException, httpx.ConnectError) as exc:
+                last_exc = exc
+                if attempt < max_attempts:
+                    await asyncio.sleep(0.05 * attempt)
+                    continue
+            except httpx.HTTPError as exc:
+                last_exc = exc
+                break
+
+        if response is None:
             duration_ms = round((time.monotonic() - started) * 1000, 2)
+            is_timeout = isinstance(last_exc, httpx.TimeoutException)
+            err_code = "upstream_timeout" if is_timeout else "upstream_connection_error"
+            err_msg = (
+                "Flipkart Affiliate API request timed out."
+                if is_timeout
+                else "Unable to reach Flipkart Affiliate API."
+            )
             logger.warning(
-                "Upstream API timeout",
+                "Upstream API request failed",
                 extra={
                     "extra_fields": {
                         "marketplace": self.code,
                         "product_id": pid,
-                        "status_code": "upstream_timeout",
+                        "status_code": err_code,
                         "duration_ms": duration_ms,
                     }
                 },
@@ -252,28 +313,8 @@ class FlipkartConnector(MarketplaceConnector):
             return self.build_unavailable_response(
                 validated_url=validated_url,
                 external_product_id=pid,
-                status_code="upstream_timeout",
-                message="Flipkart Affiliate API request timed out.",
-                provider_name=self.integration_type,
-            )
-        except httpx.HTTPError:
-            duration_ms = round((time.monotonic() - started) * 1000, 2)
-            logger.warning(
-                "Upstream API connection error",
-                extra={
-                    "extra_fields": {
-                        "marketplace": self.code,
-                        "product_id": pid,
-                        "status_code": "upstream_connection_error",
-                        "duration_ms": duration_ms,
-                    }
-                },
-            )
-            return self.build_unavailable_response(
-                validated_url=validated_url,
-                external_product_id=pid,
-                status_code="upstream_connection_error",
-                message="Unable to reach Flipkart Affiliate API.",
+                status_code=err_code,
+                message=err_msg,
                 provider_name=self.integration_type,
             )
 
@@ -506,12 +547,16 @@ class FlipkartConnector(MarketplaceConnector):
         raw_offers = base_info.get("offers")
         offers = [o.strip() for o in raw_offers if isinstance(o, str) and o.strip()] if isinstance(raw_offers, list) else []
 
+        api_product_url = _to_optional_str(base_info.get("productUrl"))
+        affiliate_url = self.build_affiliate_url(api_product_url, normalized_url)
+
         try:
             normalized = NormalizedProduct(
                 marketplace_code=self.code,
                 marketplace_name=self.name,
                 external_product_id=product_id,
                 canonical_url=normalized_url,
+                affiliate_url=affiliate_url,
                 title=_to_optional_str(base_info.get("title")),
                 brand=_to_optional_str(base_info.get("productBrand")),
                 description=_to_optional_str(base_info.get("productDescription")),

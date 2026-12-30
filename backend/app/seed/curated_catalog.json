@@ -1,0 +1,458 @@
+[
+  {
+    "id": "oneplus-13r-12gb-256gb",
+    "brand": "OnePlus",
+    "model": "OnePlus 13R",
+    "variant": "12GB RAM / 256GB Storage",
+    "category": "Smartphones",
+    "subcategory": "Performance / Flagship-Killer",
+    "manufacturer_url": "https://www.oneplus.in/13r/specs",
+    "flipkart_pid": null,
+    "flipkart_url": null,
+    "amazon_asin": null,
+    "amazon_url": null,
+    "specifications": {
+      "segment": "Upper Mid-Range / Performance",
+      "ram": "12 GB",
+      "storage": "256 GB",
+      "key_specs": [
+        "12 GB RAM | 256 GB Storage",
+        "Official OnePlus India 13R variant"
+      ]
+    },
+    "source_urls": [
+      "https://www.oneplus.in/13r/specs",
+      "https://www.oneplus.in"
+    ],
+    "image_references": [],
+    "alternative_product_ids": [
+      "samsung-galaxy-a55-5g-8gb-128gb",
+      "nothing-phone-2a-8gb-128gb"
+    ],
+    "video_references": [],
+    "provenance_label": "VERIFIED_PRODUCT_INFORMATION",
+    "verification_status": "manufacturer_verified",
+    "last_verified_at": "2026-12-29T00:00:00Z"
+  },
+  {
+    "id": "nothing-phone-2a-8gb-128gb",
+    "brand": "Nothing",
+    "model": "Nothing Phone (2a)",
+    "variant": "8GB RAM / 128GB Storage",
+    "category": "Smartphones",
+    "subcategory": "Mid-Range / Clean Software",
+    "manufacturer_url": "https://in.nothing.tech/pages/phone-2a",
+    "flipkart_pid": null,
+    "flipkart_url": null,
+    "amazon_asin": null,
+    "amazon_url": null,
+    "specifications": {
+      "segment": "Mid-Range",
+      "ram": "8 GB",
+      "storage": "128 GB",
+      "key_specs": [
+        "8 GB RAM | 128 GB Storage",
+        "Glyph Interface & Nothing OS"
+      ]
+    },
+    "source_urls": [
+      "https://in.nothing.tech/pages/phone-2a",
+      "https://in.nothing.tech"
+    ],
+    "image_references": [],
+    "alternative_product_ids": [
+      "redmi-note-13-pro-5g-8gb-128gb",
+      "samsung-galaxy-a55-5g-8gb-128gb"
+    ],
+    "video_references": [],
+    "provenance_label": "VERIFIED_PRODUCT_INFORMATION",
+    "verification_status": "manufacturer_verified",
+    "last_verified_at": "2026-12-29T00:00:00Z"
+  },
+  {
+    "id": "samsung-galaxy-a55-5g-8gb-128gb",
+    "brand": "Samsung",
+    "model": "Galaxy A55 5G",
+    "variant": "8GB RAM / 128GB Storage",
+    "category": "Smartphones",
+    "subcategory": "Mid-Premium / All-Rounder",
+    "manufacturer_url": "https://www.samsung.com/in/smartphones/galaxy-a/galaxy-a55-5g/specs/",
+    "flipkart_pid": null,
+    "flipkart_url": null,
+    "amazon_asin": null,
+    "amazon_url": null,
+    "specifications": {
+      "segment": "Mid-Premium",
+      "ram": "8 GB",
+      "storage": "128 GB",
+      "key_specs": [
+        "8 GB RAM | 128 GB Storage",
+        "Samsung Galaxy A-series 5G"
+      ]
+    },
+    "source_urls": [
+      "https://www.samsung.com/in/smartphones/galaxy-a/galaxy-a55-5g/specs/"
+    ],
+    "image_references": [],
+    "alternative_product_ids": [
+      "oneplus-13r-12gb-256gb",
+      "nothing-phone-2a-8gb-128gb"
+    ],
+    "video_references": [],
+    "provenance_label": "VERIFIED_PRODUCT_INFORMATION",
+    "verification_status": "manufacturer_verified",
+    "last_verified_at": "2026-12-29T00:00:00Z"
+  },
+  {
+    "id": "redmi-note-13-pro-5g-8gb-128gb",
+    "brand": "Redmi",
+    "model": "Redmi Note 13 Pro 5G",
+    "variant": "8GB RAM / 128GB Storage",
+    "category": "Smartphones",
+    "subcategory": "Value Mid-Range / Camera",
+    "manufacturer_url": "https://www.mi.in/product/redmi-note-13-pro-5g/specs",
+    "flipkart_pid": null,
+    "flipkart_url": null,
+    "amazon_asin": null,
+    "amazon_url": null,
+    "specifications": {
+      "segment": "Budget / Value Mid-Range",
+      "ram": "8 GB",
+      "storage": "128 GB",
+      "key_specs": [
+        "8 GB RAM | 128 GB Storage",
+        "Xiaomi India Redmi Note 13 Pro 5G"
+      ]
+    },
+    "source_urls": [
+      "https://www.mi.in/product/redmi-note-13-pro-5g/specs"
+    ],
+    "image_references": [],
+    "alternative_product_ids": [
+      "nothing-phone-2a-8gb-128gb",
+      "samsung-galaxy-a55-5g-8gb-128gb"
+    ],
+    "video_references": [],
+    "provenance_label": "VERIFIED_PRODUCT_INFORMATION",
+    "verification_status": "manufacturer_verified",
+    "last_verified_at": "2026-12-29T00:00:00Z"
+  },
+  {
+    "id": "lg-ultragear-27gn800-b-27",
+    "brand": "LG",
+    "model": "UltraGear 27GN800-B",
+    "variant": "27-inch QHD 144Hz IPS",
+    "category": "Monitors",
+    "subcategory": "Gaming / QHD",
+    "manufacturer_url": "https://www.lg.com/in",
+    "flipkart_pid": null,
+    "flipkart_url": null,
+    "amazon_asin": null,
+    "amazon_url": null,
+    "specifications": {
+      "display_size": "27 inches",
+      "panel_type": "IPS",
+      "resolution": "2560 x 1440 (QHD)",
+      "refresh_rate": "144 Hz",
+      "response_time": "1ms (GtG)",
+      "brightness": "350 cd/m2 (Typ)",
+      "color_gamut": "sRGB 99%",
+      "ports": "2x HDMI, 1x DisplayPort 1.4, Headphone Out",
+      "speakers": "None",
+      "ergonomics": "Tilt only (VESA 100x100)",
+      "key_specs": [
+        "27-inch QHD (2560x1440) IPS | 144Hz | 1ms GtG",
+        "G-SYNC Compatible & AMD FreeSync Premium | HDR10",
+        "2x HDMI, 1x DisplayPort 1.4 | No built-in speakers"
+      ]
+    },
+    "source_urls": [
+      "https://www.lg.com/in"
+    ],
+    "image_references": [],
+    "alternative_product_ids": [
+      "acer-nitro-vg271u-m3-27",
+      "dell-s2721hn-27"
+    ],
+    "video_references": [],
+    "provenance_label": "VERIFIED_PRODUCT_INFORMATION",
+    "verification_status": "manufacturer_verified",
+    "last_verified_at": "2026-12-29T00:00:00Z"
+  },
+  {
+    "id": "acer-nitro-vg271u-m3-27",
+    "brand": "Acer",
+    "model": "Nitro VG271U M3",
+    "variant": "27-inch WQHD 180Hz IPS",
+    "category": "Monitors",
+    "subcategory": "Value Gaming / QHD",
+    "manufacturer_url": "https://www.acer.com/in-en",
+    "flipkart_pid": null,
+    "flipkart_url": null,
+    "amazon_asin": null,
+    "amazon_url": null,
+    "specifications": {
+      "display_size": "27 inches",
+      "panel_type": "IPS",
+      "resolution": "2560 x 1440 (WQHD)",
+      "refresh_rate": "180 Hz",
+      "response_time": "1ms (0.5ms min GtG)",
+      "brightness": "250 cd/m2",
+      "color_gamut": "95% DCI-P3",
+      "ports": "2x HDMI 2.0, 1x DisplayPort 1.2, Audio Out",
+      "speakers": "2W Stereo",
+      "ergonomics": "Tilt (-5 to 20 deg), VESA 100x100",
+      "key_specs": [
+        "27-inch WQHD (2560x1440) IPS | 180Hz | 1ms",
+        "95% DCI-P3 | AMD FreeSync | HDR10",
+        "2x HDMI 2.0, 1x DP 1.2 | 2W Built-in Speakers"
+      ]
+    },
+    "source_urls": [
+      "https://www.acer.com/in-en"
+    ],
+    "image_references": [],
+    "alternative_product_ids": [
+      "lg-ultragear-27gn800-b-27",
+      "dell-s2721hn-27"
+    ],
+    "video_references": [],
+    "provenance_label": "VERIFIED_PRODUCT_INFORMATION",
+    "verification_status": "manufacturer_verified",
+    "last_verified_at": "2026-12-29T00:00:00Z"
+  },
+  {
+    "id": "dell-s2721hn-27",
+    "brand": "Dell",
+    "model": "S2721HN",
+    "variant": "27-inch FHD 75Hz IPS",
+    "category": "Monitors",
+    "subcategory": "Home Office & Media",
+    "manufacturer_url": "https://www.dell.com/en-in",
+    "flipkart_pid": null,
+    "flipkart_url": null,
+    "amazon_asin": null,
+    "amazon_url": null,
+    "specifications": {
+      "display_size": "27 inches",
+      "panel_type": "IPS",
+      "resolution": "1920 x 1080 (Full HD)",
+      "refresh_rate": "75 Hz",
+      "response_time": "4ms (GtG Extreme)",
+      "brightness": "300 cd/m2",
+      "color_gamut": "99% sRGB",
+      "ports": "2x HDMI 1.4, 1x Audio Line-Out",
+      "speakers": "None",
+      "ergonomics": "Tilt (-5 to 21 deg), VESA 100x100",
+      "key_specs": [
+        "27-inch Full HD (1920x1080) IPS | 75Hz | 4ms",
+        "99% sRGB | 300 cd/m2 | AMD FreeSync",
+        "2x HDMI 1.4 | Tilt-only stand"
+      ]
+    },
+    "source_urls": [
+      "https://www.dell.com/en-in"
+    ],
+    "image_references": [],
+    "alternative_product_ids": [
+      "benq-gw2480-24",
+      "lg-ultragear-27gn800-b-27"
+    ],
+    "video_references": [],
+    "provenance_label": "VERIFIED_PRODUCT_INFORMATION",
+    "verification_status": "manufacturer_verified",
+    "last_verified_at": "2026-12-29T00:00:00Z"
+  },
+  {
+    "id": "benq-gw2480-24",
+    "brand": "BenQ",
+    "model": "GW2480",
+    "variant": "23.8-inch FHD 60Hz IPS Eye-Care",
+    "category": "Monitors",
+    "subcategory": "Budget Productivity & Coding",
+    "manufacturer_url": "https://www.benq.com/en-in/monitor/home-office/gw2480.html",
+    "flipkart_pid": null,
+    "flipkart_url": null,
+    "amazon_asin": null,
+    "amazon_url": null,
+    "specifications": {
+      "display_size": "23.8 inches",
+      "panel_type": "IPS",
+      "resolution": "1920 x 1080 (Full HD)",
+      "refresh_rate": "60 Hz",
+      "response_time": "5ms (GtG)",
+      "brightness": "250 cd/m2",
+      "eye_care": "Brightness Intelligence, Low Blue Light, Flicker-Free",
+      "ports": "1x HDMI 1.4, 1x DisplayPort, 1x VGA, Audio In/Out",
+      "speakers": "2W x 2 Built-in",
+      "ergonomics": "Tilt (-5 to 20 deg)",
+      "key_specs": [
+        "23.8-inch Full HD (1920x1080) IPS | 60Hz | 5ms",
+        "BenQ Brightness Intelligence + Low Blue Light + Flicker-Free",
+        "HDMI, DisplayPort, VGA | 2W x 2 Built-in Speakers"
+      ]
+    },
+    "source_urls": [
+      "https://www.benq.com/en-in/monitor/home-office/gw2480.html"
+    ],
+    "image_references": [],
+    "alternative_product_ids": [
+      "dell-s2721hn-27",
+      "acer-nitro-vg271u-m3-27"
+    ],
+    "video_references": [],
+    "provenance_label": "VERIFIED_PRODUCT_INFORMATION",
+    "verification_status": "manufacturer_verified",
+    "last_verified_at": "2026-12-29T00:00:00Z"
+  },
+  {
+    "id": "sony-wh-1000xm5",
+    "brand": "Sony",
+    "model": "WH-1000XM5",
+    "variant": "Wireless Over-Ear ANC",
+    "category": "Headphones",
+    "subcategory": "Flagship ANC",
+    "manufacturer_url": "https://www.sony.co.in/electronics/headband-headphones/wh-1000xm5",
+    "flipkart_pid": null,
+    "flipkart_url": null,
+    "amazon_asin": null,
+    "amazon_url": null,
+    "specifications": {
+      "form_factor": "Over-Ear Wireless",
+      "driver": "30mm Carbon Fiber Composite",
+      "anc": "QN1 + V1 Processors, 8 Microphones, Auto NC Optimizer",
+      "codecs": "SBC, AAC, LDAC",
+      "battery_life": "Up to 30h (ANC ON) / 40h (ANC OFF)",
+      "bluetooth": "Bluetooth 5.2 (Multipoint)",
+      "weight": "250 g",
+      "key_specs": [
+        "30mm Drivers | QN1 + V1 ANC (8 Mics) | LDAC",
+        "Up to 30h Battery (ANC ON) | USB-PD Fast Charge",
+        "Bluetooth 5.2 Multipoint | 250g"
+      ]
+    },
+    "source_urls": [
+      "https://www.sony.co.in/electronics/headband-headphones/wh-1000xm5"
+    ],
+    "image_references": [],
+    "alternative_product_ids": [
+      "sennheiser-accentum-wireless",
+      "jbl-tune-770nc"
+    ],
+    "video_references": [],
+    "provenance_label": "VERIFIED_PRODUCT_INFORMATION",
+    "verification_status": "manufacturer_verified",
+    "last_verified_at": "2026-12-29T00:00:00Z"
+  },
+  {
+    "id": "sennheiser-accentum-wireless",
+    "brand": "Sennheiser",
+    "model": "ACCENTUM Wireless",
+    "variant": "Wireless Over-Ear Hybrid ANC",
+    "category": "Headphones",
+    "subcategory": "Mid-Premium ANC & Battery",
+    "manufacturer_url": "https://www.sennheiser-hearing.com/en-IN/",
+    "flipkart_pid": null,
+    "flipkart_url": null,
+    "amazon_asin": null,
+    "amazon_url": null,
+    "specifications": {
+      "form_factor": "Over-Ear Wireless",
+      "driver": "37mm Dynamic Transducers",
+      "anc": "Hybrid ANC + Transparency Mode",
+      "battery_life": "Up to 50 hours (ANC ON)",
+      "fast_charge": "10 mins -> up to 5 hours",
+      "connectivity": "Bluetooth Multipoint + USB-C Audio",
+      "key_specs": [
+        "37mm Dynamic Drivers | Hybrid ANC + Transparency Mode",
+        "Up to 50h Battery with ANC | 5-Band EQ via Smart Control App",
+        "Multipoint Bluetooth + Wired USB-C Audio"
+      ]
+    },
+    "source_urls": [
+      "https://www.sennheiser-hearing.com/en-IN/"
+    ],
+    "image_references": [],
+    "alternative_product_ids": [
+      "sony-wh-1000xm5",
+      "jbl-tune-770nc"
+    ],
+    "video_references": [],
+    "provenance_label": "VERIFIED_PRODUCT_INFORMATION",
+    "verification_status": "manufacturer_verified",
+    "last_verified_at": "2026-12-29T00:00:00Z"
+  },
+  {
+    "id": "jbl-tune-770nc",
+    "brand": "JBL",
+    "model": "Tune 770NC",
+    "variant": "Wireless Over-Ear Adaptive ANC",
+    "category": "Headphones",
+    "subcategory": "Mid-Range ANC",
+    "manufacturer_url": "https://in.jbl.com",
+    "flipkart_pid": null,
+    "flipkart_url": null,
+    "amazon_asin": null,
+    "amazon_url": null,
+    "specifications": {
+      "form_factor": "Over-Ear Wireless",
+      "anc": "Adaptive Noise Cancelling + Ambient Aware + TalkThru",
+      "battery_life": "Up to 70h (ANC OFF) / 44h (ANC ON)",
+      "bluetooth": "Bluetooth 5.3 (LE Audio ready, Multipoint)",
+      "key_specs": [
+        "JBL Pure Bass | Adaptive ANC + Ambient Aware + TalkThru",
+        "Up to 70h Battery (ANC OFF) / 44h (ANC ON)",
+        "Bluetooth 5.3 Multipoint | JBL Headphones App"
+      ]
+    },
+    "source_urls": [
+      "https://in.jbl.com"
+    ],
+    "image_references": [],
+    "alternative_product_ids": [
+      "sennheiser-accentum-wireless",
+      "boat-rockerz-450"
+    ],
+    "video_references": [],
+    "provenance_label": "VERIFIED_PRODUCT_INFORMATION",
+    "verification_status": "manufacturer_verified",
+    "last_verified_at": "2026-12-29T00:00:00Z"
+  },
+  {
+    "id": "boat-rockerz-450",
+    "brand": "boAt",
+    "model": "Rockerz 450",
+    "variant": "Wireless On-Ear",
+    "category": "Headphones",
+    "subcategory": "Entry-Level Budget",
+    "manufacturer_url": "https://www.boat-lifestyle.com",
+    "flipkart_pid": null,
+    "flipkart_url": null,
+    "amazon_asin": null,
+    "amazon_url": null,
+    "specifications": {
+      "form_factor": "On-Ear Wireless / Wired",
+      "driver": "40mm Dynamic Drivers",
+      "impedance": "32 Ohm",
+      "battery_life": "Up to 15 hours (300mAh)",
+      "bluetooth": "Bluetooth v4.2",
+      "key_specs": [
+        "40mm Dynamic Drivers | boAt Signature Sound",
+        "Up to 15h Playback (300mAh) | 3h Charge Time",
+        "Bluetooth v4.2 + AUX Wired Mode"
+      ]
+    },
+    "source_urls": [
+      "https://www.boat-lifestyle.com"
+    ],
+    "image_references": [],
+    "alternative_product_ids": [
+      "jbl-tune-770nc",
+      "sennheiser-accentum-wireless"
+    ],
+    "video_references": [],
+    "provenance_label": "VERIFIED_PRODUCT_INFORMATION",
+    "verification_status": "manufacturer_verified",
+    "last_verified_at": "2026-12-29T00:00:00Z"
+  }
+]

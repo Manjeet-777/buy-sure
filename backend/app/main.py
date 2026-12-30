@@ -14,6 +14,9 @@ from sqlalchemy.exc import IntegrityError
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.api.health import router as health_router
+from app.api.routes.analysis import router as analysis_router
+from app.api.routes.catalog import router as catalog_router
+from app.api.routes.intelligence import router as intelligence_router
 from app.api.routes.marketplaces import router as marketplaces_router
 from app.api.routes.products import router as products_router
 from app.connectors.registry import MarketplaceRegistry
@@ -159,6 +162,9 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     app.include_router(health_router)
     app.include_router(marketplaces_router)
     app.include_router(products_router)
+    app.include_router(analysis_router)
+    app.include_router(catalog_router)
+    app.include_router(intelligence_router)
 
     return app
 

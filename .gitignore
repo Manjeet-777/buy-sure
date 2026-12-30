@@ -47,3 +47,5 @@ research/datasets/*.json
 .DS_Store
 .vscode/
 .idea/
+/buysure-phase3-review.zip
+/frontend/tsconfig.tsbuildinfo

@@ -25,6 +25,19 @@ Every resolved product payload includes explicit provenance metadata:
 - Academic/research datasets in `research/datasets/` are strictly isolated from live PostgreSQL marketplace tables.
 - Model training and evaluation artifacts (`ml/evaluation/`) never write to production recommendation tables.
 
-## 5. User-Provided Data (Future Milestones)
-- Uploaded reviews or transcripts must undergo strict file/content-type validation, size limits, and user-initiated deletion support.
-- BuySure never generates synthetic or fake customer reviews.
+## 5. User-Provided Data & Prototype Testing Datasets
+- Uploaded reviews or transcripts undergo strict content-type, size, and schema validation.
+- BuySure never scrapes marketplace customer reviews and never labels `SIMULATED_TEST_REVIEWS` as genuine customer feedback.
+- `SIMULATED_TEST_REVIEWS` (`backend/app/seed/simulated_reviews.json`) are deterministic prototype test datasets used only when explicitly requested via `/api/v1/catalog/{product_id}/intelligence` (`is_simulated=true`, `data_source_label="SIMULATED_TEST_REVIEWS"`). They omit fabricated ratings, dates, and verified-purchase flags.
+
+## 6. Evidence Confidence Methodology
+Evidence confidence (`0.00–1.00`, explicitly marked `confidence_calibrated=false` until human evaluation) is computed deterministically:
+- `volume_factor = min(1.0, review_count / 20)`
+- `aspect_coverage = min(1.0, aspects_covered / total_category_aspects)`
+- `source_multiplier`: `1.0` (`authorized_api`/`licensed_dataset`), `0.75` (`user_provided`), `0.45` (`simulated_test_reviews`)
+- `evidence_confidence = round(source_multiplier * (0.60 * volume_factor + 0.40 * aspect_coverage), 2)`
+
+## 7. Product Quality Scoring & Safeguards (0–100)
+- **Aspect Score**: `50.0 + 50.0 * ((positive - negative) / mention_count)`, clamped to `[0.0, 100.0]`. Aspects with zero mentions are marked `no_evidence` and excluded from the denominator.
+- **Overall Quality Score**: `weighted_aspect_score - severity_penalty` (`critical: 6.0`, `high: 3.5`, `medium: 1.5`, `low: 0.5`, capped at `25.0`), returning `null` if `< 2` reviews or `< 2` covered aspects.
+- **Safeguards**: Product quality (`0–100`) is strictly separated from `evidence_confidence` (`0–1`); small `SIMULATED_TEST_REVIEWS` samples (`< 10` reviews) never trigger a `BUY` recommendation; cross-category comparisons are rejected (`400 category_mismatch`).

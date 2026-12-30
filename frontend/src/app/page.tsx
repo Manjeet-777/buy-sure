@@ -1,3 +1,4 @@
+import { CatalogDiscoverySection } from "@/components/catalog-discovery-section";
 import { FeatureSection } from "@/components/feature-section";
 import { Footer } from "@/components/footer";
 import { HeroSection } from "@/components/hero-section";
@@ -11,6 +12,7 @@ export default function HomePage() {
       <Navbar />
       <main className="flex-1">
         <HeroSection />
+        <CatalogDiscoverySection />
         <FeatureSection />
         <HowItWorks />
         <TrustSection />

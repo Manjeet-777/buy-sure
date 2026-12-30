@@ -129,6 +129,7 @@ async def test_s1_outbound_rate_limiting_throttles_upstream_calls() -> None:
 
     transport = httpx.MockTransport(_handler)
     settings = Settings(
+        flipkart_enabled=True,
         flipkart_affiliate_id="aff-1",
         flipkart_affiliate_token="tok-1",
         rate_limit_enabled=True,
@@ -173,6 +174,7 @@ def test_s5_image_url_validation_allows_only_trusted_https_cdns() -> None:
 async def test_s5_untrusted_api_host_never_receives_credentials() -> None:
     connector = FlipkartConnector(
         settings=Settings(
+            flipkart_enabled=True,
             flipkart_affiliate_id="aff-1",
             flipkart_affiliate_token="tok-secret",
             flipkart_api_base_url="https://evil-collector.example.com",
@@ -265,6 +267,7 @@ async def test_f3_caching_returns_cached_without_duplicate_api_or_snapshot(tmp_p
         )
 
     settings = Settings(
+        flipkart_enabled=True,
         flipkart_affiliate_id="aff-1",
         flipkart_affiliate_token="tok-1",
         cache_ttl_seconds=300,

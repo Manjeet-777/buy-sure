@@ -13,12 +13,14 @@ function decisionStyles(decision: RecommendationDecision): {
   icon: React.ComponentType<{ className?: string }>;
 } {
   switch (decision) {
+    case "BUY":
     case "BUY NOW":
       return {
         badgeVariant: "live",
         panelClass: "border-[#C7E3D2] bg-[#EAF4EE]",
         icon: CheckCircle2,
       };
+    case "WAIT":
     case "WAIT FOR BETTER PRICE":
       return {
         badgeVariant: "warning",
@@ -113,6 +115,13 @@ export function RecommendationCard({
               <p className="text-sm leading-relaxed text-[#68736E]">
                 {explanation}
               </p>
+              {backendRec?.reasons && backendRec.reasons.length > 0 && (
+                <ul className="space-y-1 pt-1 text-xs text-[#17231F]">
+                  {backendRec.reasons.map((reason) => (
+                    <li key={reason}>• {reason}</li>
+                  ))}
+                </ul>
+              )}
               {hasCalibratedConfidence && (
                 <p className="pt-1 font-mono text-xs text-[#173D32]">
                   Calibrated confidence: {Math.round((backendRec.confidence ?? 0) * 100)}%

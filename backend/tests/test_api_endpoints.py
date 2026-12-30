@@ -97,7 +97,7 @@ def test_persistence_when_live_product_resolved(tmp_path: Path) -> None:
     from app.services.product_resolver import ProductResolverService
 
     _, session_factory = _create_test_client(tmp_path)
-    settings = Settings(flipkart_affiliate_id="id1", flipkart_affiliate_token="tok1")
+    settings = Settings(flipkart_enabled=True, flipkart_affiliate_id="id1", flipkart_affiliate_token="tok1")
     registry = MarketplaceRegistry(settings=settings)
     service = ProductResolverService(registry=registry)
 

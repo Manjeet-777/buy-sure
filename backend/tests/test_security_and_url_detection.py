@@ -43,7 +43,7 @@ def test_detect_all_six_supported_marketplaces(url: str, expected_code: str) -> 
         ("https://localhost/dp/B0CHX1W1XY", "internal_host_disallowed"),
         ("https://evil-flipkart.com/p/itm?pid=MOB12345678", "domain_not_allowed"),
         ("https://www.flipkart.com.attacker.in/p/itm?pid=MOB12345678", "domain_not_allowed"),
-        ("https://amzn.to/3shortlink", "domain_not_allowed"),
+        ("https://bit.ly/3shortlink", "domain_not_allowed"),
         ("https://www.flipkart.com/with space?pid=MOB12345678", "invalid_characters"),
     ],
 )

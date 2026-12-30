@@ -82,6 +82,7 @@ async def test_flipkart_live_resolution_with_mock_transport() -> None:
 
     transport = httpx.MockTransport(handler)
     settings = Settings(
+        flipkart_enabled=True,
         flipkart_affiliate_id="aff-123",
         flipkart_affiliate_token="tok-secret",
     )
@@ -106,9 +107,9 @@ async def test_flipkart_live_resolution_with_mock_transport() -> None:
     assert res.product is not None
     assert res.product.title == "Sample Smartphone 128 GB"
     assert res.product.brand == "TestBrand"
-    assert str(res.product.price.selling_price) == "19999.0"
-    assert str(res.product.price.special_price) == "18999.0"
-    assert str(res.product.price.mrp) == "24999.0"
+    assert str(res.product.price.selling_price) == "19999.00"
+    assert str(res.product.price.special_price) == "18999.00"
+    assert str(res.product.price.mrp) == "24999.00"
     assert res.product.image_urls[0].startswith("https://img.fkcdn.com/")
     assert res.product.key_specs == ["8 GB RAM | 128 GB ROM", "5000 mAh Battery"]
 
@@ -127,7 +128,7 @@ async def test_flipkart_live_resolution_with_mock_transport() -> None:
 async def test_flipkart_upstream_error_mapping(http_status: int, expected_status_code: str) -> None:
     transport = httpx.MockTransport(lambda _req: httpx.Response(http_status, json={"error": "err"}))
     connector = FlipkartConnector(
-        settings=Settings(flipkart_affiliate_id="aff-123", flipkart_affiliate_token="tok-secret")
+        settings=Settings(flipkart_enabled=True, flipkart_affiliate_id="aff-123", flipkart_affiliate_token="tok-secret")
     )
     validated = validate_product_url(
         "https://www.flipkart.com/sample/p/itm1?pid=MOBHQV9YZGYG64U7",
@@ -154,7 +155,7 @@ async def test_flipkart_partial_metadata_preserves_nulls_and_parses_discount_str
     }
     transport = httpx.MockTransport(lambda _req: httpx.Response(200, json=payload))
     connector = FlipkartConnector(
-        settings=Settings(flipkart_affiliate_id="aff-123", flipkart_affiliate_token="tok-secret")
+        settings=Settings(flipkart_enabled=True, flipkart_affiliate_id="aff-123", flipkart_affiliate_token="tok-secret")
     )
     validated = validate_product_url(
         "https://www.flipkart.com/sample/p/itm1?pid=MOBPARTIAL0001",
@@ -179,7 +180,7 @@ async def test_flipkart_timeout_returns_upstream_timeout() -> None:
 
     transport = httpx.MockTransport(_timeout)
     connector = FlipkartConnector(
-        settings=Settings(flipkart_affiliate_id="aff-123", flipkart_affiliate_token="tok-secret")
+        settings=Settings(flipkart_enabled=True, flipkart_affiliate_id="aff-123", flipkart_affiliate_token="tok-secret")
     )
     validated = validate_product_url(
         "https://www.flipkart.com/sample/p/itm1?pid=MOBHQV9YZGYG64U7",
@@ -196,6 +197,7 @@ async def test_flipkart_timeout_returns_upstream_timeout() -> None:
 async def test_flipkart_invalid_base_url_returns_upstream_configuration_error() -> None:
     connector = FlipkartConnector(
         settings=Settings(
+            flipkart_enabled=True,
             flipkart_affiliate_id="aff-123",
             flipkart_affiliate_token="tok-secret",
             flipkart_api_base_url="http://127.0.0.1:8080",

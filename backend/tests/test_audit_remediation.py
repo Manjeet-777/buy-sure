@@ -57,7 +57,7 @@ def _make_session_factory(tmp_path: Path):
 async def test_c2_malformed_json_structure_returns_invalid_upstream_response(bad_payload) -> None:
     transport = httpx.MockTransport(lambda _req: httpx.Response(200, json=bad_payload))
     connector = FlipkartConnector(
-        settings=Settings(flipkart_affiliate_id="aff-1", flipkart_affiliate_token="tok-1")
+        settings=Settings(flipkart_enabled=True, flipkart_affiliate_id="aff-1", flipkart_affiliate_token="tok-1")
     )
     validated = validate_product_url(
         "https://www.flipkart.com/item/p/itm1?pid=MOBHQV9YZGYG64U7",
@@ -91,7 +91,7 @@ async def test_c2_incorrect_field_types_become_null_without_crashing() -> None:
     }
     transport = httpx.MockTransport(lambda _req: httpx.Response(200, json=payload))
     connector = FlipkartConnector(
-        settings=Settings(flipkart_affiliate_id="aff-1", flipkart_affiliate_token="tok-1")
+        settings=Settings(flipkart_enabled=True, flipkart_affiliate_id="aff-1", flipkart_affiliate_token="tok-1")
     )
     validated = validate_product_url(
         "https://www.flipkart.com/item/p/itm1?pid=MOBHQV9YZGYG64U7",
@@ -127,7 +127,7 @@ async def test_c2_invalid_prices_are_rejected_and_not_persisted(bad_amount) -> N
     }
     transport = httpx.MockTransport(lambda _req: httpx.Response(200, json=payload))
     connector = FlipkartConnector(
-        settings=Settings(flipkart_affiliate_id="aff-1", flipkart_affiliate_token="tok-1")
+        settings=Settings(flipkart_enabled=True, flipkart_affiliate_id="aff-1", flipkart_affiliate_token="tok-1")
     )
     validated = validate_product_url(
         "https://www.flipkart.com/item/p/itm1?pid=MOBHQV9YZGYG64U7",
@@ -155,7 +155,7 @@ def test_c2_normalized_price_schema_rejects_invalid_values(bad_decimal: Decimal)
 @pytest.mark.asyncio
 async def test_c3_partial_response_preserves_existing_data_and_prevents_empty_snapshots(tmp_path: Path) -> None:
     session_factory = _make_session_factory(tmp_path)
-    settings = Settings(flipkart_affiliate_id="aff-1", flipkart_affiliate_token="tok-1", cache_ttl_seconds=0)
+    settings = Settings(flipkart_enabled=True, flipkart_affiliate_id="aff-1", flipkart_affiliate_token="tok-1", cache_ttl_seconds=0)
     service = ProductResolverService(registry=MarketplaceRegistry(settings=settings), settings=settings)
 
     full_payload = {
@@ -211,7 +211,7 @@ async def test_c3_partial_response_preserves_existing_data_and_prevents_empty_sn
 @pytest.mark.asyncio
 async def test_c3_duplicate_price_snapshot_prevented_and_history_preserved(tmp_path: Path) -> None:
     session_factory = _make_session_factory(tmp_path)
-    settings = Settings(flipkart_affiliate_id="aff-1", flipkart_affiliate_token="tok-1", cache_ttl_seconds=0)
+    settings = Settings(flipkart_enabled=True, flipkart_affiliate_id="aff-1", flipkart_affiliate_token="tok-1", cache_ttl_seconds=0)
     service = ProductResolverService(registry=MarketplaceRegistry(settings=settings), settings=settings)
 
     payload_20k = {
@@ -260,7 +260,7 @@ async def test_c3_duplicate_price_snapshot_prevented_and_history_preserved(tmp_p
 @pytest.mark.asyncio
 async def test_c4_product_id_mismatch_is_rejected_and_not_persisted(tmp_path: Path) -> None:
     session_factory = _make_session_factory(tmp_path)
-    settings = Settings(flipkart_affiliate_id="aff-1", flipkart_affiliate_token="tok-1")
+    settings = Settings(flipkart_enabled=True, flipkart_affiliate_id="aff-1", flipkart_affiliate_token="tok-1")
     service = ProductResolverService(registry=MarketplaceRegistry(settings=settings))
 
     mismatched_payload = {

@@ -34,8 +34,10 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, expi
 
 def init_db() -> None:
     """Create tables if they do not exist (development convenience; use Alembic in later prod)."""
+    import app.models.catalog  # noqa: F401
     import app.models.marketplace  # noqa: F401
     import app.models.product  # noqa: F401
+    import app.models.review  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
 
