@@ -230,17 +230,17 @@ export function ProductVideosSection({
           )}
 
           {/* Category-aware filter pills */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex max-w-full items-center gap-2 overflow-x-auto pb-1">
             <button
               type="button"
               onClick={() => {
                 setSelectedCategory("all");
                 setShowAll(false);
               }}
-              className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+              className={`min-h-[34px] shrink-0 rounded-full px-3.5 py-1 text-xs font-medium transition-colors ${
                 selectedCategory === "all"
-                  ? "bg-[#173D32] text-white"
-                  : "border border-[#E8ECE9] bg-[#F7F8F7] text-[#42504A] hover:bg-[#E8ECE9]"
+                  ? "bg-[#1D4ED8] text-white shadow-sm"
+                  : "border border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#BFDBFE] hover:bg-[#EFF6FF] hover:text-[#1D4ED8]"
               }`}
             >
               All ({data.total_videos})
@@ -253,10 +253,10 @@ export function ProductVideosSection({
                   setSelectedCategory(catKey);
                   setShowAll(false);
                 }}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                className={`min-h-[34px] shrink-0 rounded-full px-3.5 py-1 text-xs font-medium transition-colors ${
                   selectedCategory === catKey
-                    ? "bg-[#173D32] text-white"
-                    : "border border-[#E8ECE9] bg-[#F7F8F7] text-[#42504A] hover:bg-[#E8ECE9]"
+                    ? "bg-[#1D4ED8] text-white shadow-sm"
+                    : "border border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#BFDBFE] hover:bg-[#EFF6FF] hover:text-[#1D4ED8]"
                 }`}
               >
                 {formatCategoryLabel(catKey)} ({(data.videos[catKey] ?? []).length})
@@ -330,25 +330,25 @@ export function ProductVideosSection({
             </div>
           )}
 
-          {/* Responsive Cards: Stacked on mobile, horizontal carousel on desktop */}
-          <div className="grid gap-4 md:flex md:snap-x md:overflow-x-auto md:pb-2">
+          {/* Responsive Cards: 1-col stacked on mobile, horizontal carousel on desktop */}
+          <div className="grid grid-cols-1 gap-4 md:flex md:snap-x md:overflow-x-auto md:pb-2">
             {visibleVideos.map((video) => {
               const viewsLabel = formatViewCount(video.view_count);
               const dateLabel = formatPublishedDate(video.published_at);
               return (
                 <article
                   key={video.video_id}
-                  className="flex flex-col justify-between rounded-[12px] border border-[#E8ECE9] bg-white p-3 md:w-[300px] md:shrink-0 md:snap-start"
+                  className="group flex min-w-0 flex-col justify-between rounded-[14px] border border-[#E2E8F0] bg-white p-3 shadow-sm transition-all duration-200 hover:border-[#93C5FD] hover:shadow-md md:w-[300px] md:shrink-0 md:snap-start"
                 >
                   <div>
-                    <div className="relative aspect-video w-full overflow-hidden rounded-[8px] border border-[#E8ECE9] bg-[#F7F8F7]">
+                    <div className="relative aspect-video w-full overflow-hidden rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC]">
                       {video.thumbnail_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={video.thumbnail_url}
                           alt={video.title}
                           loading="lazy"
-                          className="h-full w-full object-cover"
+                          className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center text-[#68736E]">

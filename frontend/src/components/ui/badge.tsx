@@ -6,12 +6,12 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 }
 
 const variantClasses: Record<NonNullable<BadgeProps["variant"]>, string> = {
-  default: "border-[#E8ECE9] bg-[#F7F8F7] text-[#17231F]",
-  brand: "border-[#173D32]/20 bg-[#173D32] text-white",
-  live: "border-[#C7E3D2] bg-[#EAF4EE] text-[#173D32]",
-  warning: "border-[#EBD8B5] bg-[#FBF7EE] text-[#8A5A10]",
-  muted: "border-[#E8ECE9] bg-[#F7F8F7] text-[#68736E]",
-  danger: "border-[#EBC8C8] bg-[#FDF3F3] text-[#9B2C2C]",
+  default: "border-[#E2E8F0] bg-[#F1F5F9] text-[#0F172A]",
+  brand: "border-[#1D4ED8]/20 bg-[#1D4ED8] text-white",
+  live: "border-[#A7F3D0] bg-[#ECFDF5] text-[#065F46]",
+  warning: "border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]",
+  muted: "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]",
+  danger: "border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]",
 };
 
 export function Badge({
@@ -22,7 +22,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium tracking-tight",
+        "inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium tracking-tight",
         variantClasses[variant],
         className
       )}

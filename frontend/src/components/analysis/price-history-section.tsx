@@ -177,8 +177,8 @@ export function PriceHistorySection({
         {realChartPoints.length >= 2 && (
           <InteractivePriceChart
             points={realChartPoints}
-            strokeColor="#25845C"
-            fillColor="rgba(37, 132, 92, 0.12)"
+            strokeColor="#1D4ED8"
+            fillColor="rgba(37, 99, 235, 0.12)"
             label="Observed BuySure price trend"
           />
         )}

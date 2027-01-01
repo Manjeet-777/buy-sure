@@ -94,14 +94,14 @@ export function ProductUrlInput({
         onSubmit={handleSubmit}
         noValidate
         className={cn(
-          "flex flex-col gap-2.5 rounded-[14px] border border-[#E8ECE9] bg-white p-2 shadow-subtle transition-all duration-150 focus-within:border-[#25845C] focus-within:ring-2 focus-within:ring-[#EAF4EE] sm:flex-row sm:items-center",
+          "flex flex-col gap-2.5 rounded-[16px] border border-[#E2E8F0] bg-white p-2 shadow-[0_2px_12px_rgba(37,99,235,0.06)] transition-all duration-150 focus-within:border-[#2563EB] focus-within:ring-4 focus-within:ring-[#DBEAFE]/70 sm:flex-row sm:items-center",
           compact ? "p-1.5" : "p-2"
         )}
       >
-        <div className="relative flex flex-1 items-center">
+        <div className="relative flex min-w-0 flex-1 items-center">
           <Link2
             aria-hidden="true"
-            className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#68736E]"
+            className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#64748B]"
           />
           <input
             id="analyze"
@@ -119,8 +119,8 @@ export function ProductUrlInput({
             }}
             disabled={isBusy}
             className={cn(
-              "w-full rounded-[10px] bg-transparent pl-10 pr-16 text-[#17231F] placeholder:text-[#68736E]/75 focus:outline-none disabled:opacity-60",
-              compact ? "h-10 text-sm" : "h-12 text-sm sm:text-[15px]"
+              "min-w-0 w-full rounded-[10px] bg-transparent pl-10 pr-16 text-[#0F172A] placeholder:text-[#64748B]/80 focus:outline-none disabled:opacity-60",
+              compact ? "h-10 text-sm" : "h-11 text-sm sm:h-12 sm:text-[15px]"
             )}
           />
           <div className="absolute right-2 flex items-center gap-1">
@@ -132,7 +132,7 @@ export function ProductUrlInput({
                   setSubmittedError(null);
                 }}
                 aria-label="Clear URL"
-                className="rounded-md p-1.5 text-[#68736E] transition-colors hover:bg-[#F7F8F7] hover:text-[#17231F]"
+                className="rounded-md p-1.5 text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -141,7 +141,7 @@ export function ProductUrlInput({
                 type="button"
                 onClick={handlePasteFromClipboard}
                 aria-label="Paste URL from clipboard"
-                className="inline-flex items-center gap-1 rounded-md border border-[#E8ECE9] bg-[#F7F8F7] px-2 py-1 text-[11px] font-medium text-[#42504A] transition-colors hover:border-[#C7E3D2] hover:bg-[#EAF4EE] hover:text-[#173D32]"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-medium text-[#475569] transition-colors hover:border-[#BFDBFE] hover:bg-[#EFF6FF] hover:text-[#1D4ED8]"
               >
                 <ClipboardPaste className="h-3 w-3" />
                 <span className="hidden sm:inline">Paste</span>
@@ -154,7 +154,7 @@ export function ProductUrlInput({
           type="submit"
           size={compact ? "md" : "lg"}
           disabled={isBusy || !hasInput}
-          className="shrink-0 sm:min-w-[140px]"
+          className="w-full shrink-0 sm:w-auto sm:min-w-[140px]"
         >
           {isBusy ? (
             <>
@@ -178,19 +178,19 @@ export function ProductUrlInput({
             <span>{submittedError}</span>
           </p>
         ) : hasInput && detection.valid ? (
-          <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#25845C]">
+          <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#059669]">
             <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
             <span>
               Recognized {detection.marketplaceName} link ({detection.hostname})
             </span>
           </p>
         ) : hasInput && detection.reason ? (
-          <p className="inline-flex items-center gap-1.5 text-xs text-[#8A5A10]">
+          <p className="inline-flex items-center gap-1.5 text-xs text-[#92400E]">
             <AlertCircle className="h-3.5 w-3.5 shrink-0" />
             <span>{detection.reason}</span>
           </p>
         ) : !compact ? (
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#68736E]">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
             <span>Try sample listing:</span>
             {SAMPLE_QUICK_URLS.map((sample) => (
               <button
@@ -200,7 +200,7 @@ export function ProductUrlInput({
                   setUrl(sample.url);
                   setSubmittedError(null);
                 }}
-                className="rounded-full border border-[#E8ECE9] bg-[#F7F8F7] px-2.5 py-0.5 text-[11px] font-medium text-[#17231F] transition-colors hover:border-[#25845C] hover:bg-[#EAF4EE] hover:text-[#173D32]"
+                className="rounded-full border border-[#E2E8F0] bg-white px-3 py-1 text-[11px] font-medium text-[#0F172A] shadow-sm transition-colors hover:border-[#93C5FD] hover:bg-[#EFF6FF] hover:text-[#1D4ED8]"
               >
                 {sample.label}
               </button>

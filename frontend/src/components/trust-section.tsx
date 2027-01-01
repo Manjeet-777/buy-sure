@@ -30,37 +30,37 @@ const TRUST_POINTS = [
 
 export function TrustSection() {
   return (
-    <section id="about" className="border-b border-[#E8ECE9] bg-[#F7F8F7]">
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.35fr] lg:items-start">
+    <section id="about" className="border-b border-[#E2E8F0] bg-[#F1F5F9]/75">
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20">
+        <div className="grid gap-8 lg:grid-cols-[1fr_1.35fr] lg:items-start lg:gap-10">
           <div className="space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#25845C]">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
               Methodology &amp; Transparency
             </p>
-            <h2 className="text-2xl font-semibold tracking-tight text-[#17231F] sm:text-3xl">
+            <h2 className="text-2xl font-semibold tracking-tight text-[#0F172A] sm:text-3xl">
               Trust the evidence, not the hype.
             </h2>
-            <p className="text-sm leading-relaxed text-[#68736E] sm:text-base">
+            <p className="text-sm leading-relaxed text-[#475569] sm:text-base">
               Less guesswork. Better decisions. BuySure is engineered around
               authorized data provenance and strict URL safety so you always
               know where every claim comes from.
             </p>
           </div>
 
-          <ul className="divide-y divide-[#E8ECE9] rounded-[14px] border border-[#E8ECE9] bg-white">
+          <ul className="divide-y divide-[#E2E8F0] rounded-[16px] border border-[#E2E8F0] bg-white shadow-sm">
             {TRUST_POINTS.map((point) => (
-              <li key={point.title} className="flex items-start gap-3.5 p-5">
+              <li key={point.title} className="flex items-start gap-3.5 p-4 sm:p-5">
                 <span
                   aria-hidden="true"
-                  className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#EAF4EE] text-[#173D32]"
+                  className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#EFF6FF] text-[#1D4ED8]"
                 >
                   <Check className="h-3.5 w-3.5" />
                 </span>
                 <div>
-                  <h3 className="text-sm font-semibold text-[#17231F]">
+                  <h3 className="text-sm font-semibold text-[#0F172A]">
                     {point.title}
                   </h3>
-                  <p className="mt-1 text-sm leading-relaxed text-[#68736E]">
+                  <p className="mt-1 text-sm leading-relaxed text-[#475569]">
                     {point.detail}
                   </p>
                 </div>

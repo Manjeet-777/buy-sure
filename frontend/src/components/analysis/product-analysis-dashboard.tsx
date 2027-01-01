@@ -98,9 +98,9 @@ export function ProductAnalysisView({
       {/* Section Anchor Navigation + Share */}
       <nav
         aria-label="Analysis sections"
-        className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[#E8ECE9] bg-[#F7F8F7] px-3 py-2 text-xs"
+        className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[#E2E8F0] bg-white/90 px-3 py-2 text-xs shadow-sm backdrop-blur-sm"
       >
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex max-w-full items-center gap-1 overflow-x-auto py-0.5">
           {[
             { href: "#section-overview", label: "Overview" },
             { href: "#section-videos", label: "Watch Before You Buy" },
@@ -111,7 +111,7 @@ export function ProductAnalysisView({
             <a
               key={item.href}
               href={item.href}
-              className="rounded-lg px-2.5 py-1 font-medium text-[#42504A] transition-colors hover:bg-white hover:text-[#173D32]"
+              className="shrink-0 rounded-lg px-2.5 py-1.5 font-medium text-[#475569] transition-colors hover:bg-[#EFF6FF] hover:text-[#1D4ED8]"
             >
               {item.label}
             </a>
@@ -120,7 +120,7 @@ export function ProductAnalysisView({
         <button
           type="button"
           onClick={handleCopyShareLink}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E8ECE9] bg-white px-2.5 py-1 font-medium text-[#17231F] transition-colors hover:border-[#25845C] hover:text-[#173D32]"
+          className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 font-medium text-[#0F172A] transition-colors hover:border-[#93C5FD] hover:bg-[#EFF6FF] hover:text-[#1D4ED8]"
         >
           {copiedLink ? <Check className="h-3.5 w-3.5 text-[#25845C]" /> : <Copy className="h-3.5 w-3.5" />}
           {copiedLink ? "Copied" : "Copy link"}
@@ -236,6 +236,7 @@ export function ProductAnalysisView({
       </EvidenceSection>
 
       {/* Source References */}
+      <div id="section-sources">
       <EvidenceSection
         title="Source references"
         subtitle="Audit metadata and provenance for this product lookup"
@@ -315,7 +316,7 @@ export function ProductAnalysisView({
                       href={src.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#173D32] underline-offset-4 hover:underline"
+                      className="break-all text-[#1D4ED8] underline-offset-4 hover:underline"
                     >
                       {src.url}
                     </a>
@@ -326,6 +327,7 @@ export function ProductAnalysisView({
           </div>
         )}
       </EvidenceSection>
+      </div>
     </div>
   );
 }

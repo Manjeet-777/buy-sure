@@ -9,7 +9,7 @@ const STEPS = [
     number: "02",
     title: "We gather available product evidence.",
     detail:
-      "Authorized marketplace APIs return verified catalog details and pricing when credentials are active, or clearly report missing access.",
+      "Database-backed snapshots, authorized marketplace connectors, and YouTube Data API v3 surface verified details cleanly.",
   },
   {
     number: "03",
@@ -21,30 +21,30 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" className="border-b border-[#E8ECE9] bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+    <section id="how-it-works" className="border-b border-[#E2E8F0] bg-white">
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20">
         <div className="max-w-xl space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#25845C]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
             How it works
           </p>
-          <h2 className="text-2xl font-semibold tracking-tight text-[#17231F] sm:text-3xl">
+          <h2 className="text-2xl font-semibold tracking-tight text-[#0F172A] sm:text-3xl">
             Your research, simplified.
           </h2>
         </div>
 
-        <ol className="mt-10 grid gap-6 md:grid-cols-3">
+        <ol className="mt-8 grid gap-5 md:mt-10 md:grid-cols-3 md:gap-6">
           {STEPS.map((step) => (
             <li
               key={step.number}
-              className="rounded-[14px] border border-[#E8ECE9] bg-[#F7F8F7] p-6"
+              className="rounded-[16px] border border-[#E2E8F0] bg-[#F8FAFC] p-6"
             >
-              <span className="font-mono text-xs font-semibold tracking-wider text-[#25845C]">
+              <span className="inline-flex h-7 items-center rounded-md bg-[#EFF6FF] px-2 font-mono text-xs font-semibold tracking-wider text-[#1D4ED8]">
                 {step.number}
               </span>
-              <h3 className="mt-3 text-base font-semibold text-[#17231F]">
+              <h3 className="mt-3 text-base font-semibold text-[#0F172A]">
                 {step.title}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#68736E]">
+              <p className="mt-2 text-sm leading-relaxed text-[#475569]">
                 {step.detail}
               </p>
             </li>

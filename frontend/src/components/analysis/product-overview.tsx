@@ -85,8 +85,8 @@ export function ProductOverview({ result }: { result: ProductResolveResponse }) 
           </span>
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-[160px_1fr]">
-          <div className="flex h-40 w-full items-center justify-center rounded-[12px] border border-[#E8ECE9] bg-[#F7F8F7] p-3 sm:w-40">
+        <div className="grid gap-5 sm:grid-cols-[160px_1fr] sm:gap-6">
+          <div className="flex h-40 w-full items-center justify-center rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 sm:w-40">
             {product?.image_urls?.[0] ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -95,10 +95,10 @@ export function ProductOverview({ result }: { result: ProductResolveResponse }) 
                 width={144}
                 height={144}
                 loading="lazy"
-                className="max-h-36 w-auto object-contain"
+                className="max-h-36 w-auto object-contain transition-transform duration-200 hover:scale-[1.03]"
               />
             ) : (
-              <span className="text-center text-xs text-[#68736E]">
+              <span className="text-center text-xs text-[#64748B]">
                 {seedProduct?.image_info?.fallback_label ||
                   (seedProduct?.category
                     ? `${seedProduct.category} placeholder`
@@ -107,7 +107,7 @@ export function ProductOverview({ result }: { result: ProductResolveResponse }) 
             )}
           </div>
 
-          <div className="flex flex-col justify-between space-y-4">
+          <div className="flex min-w-0 flex-col justify-between space-y-4">
             <div className="space-y-1.5">
               {product?.brand ? (
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#68736E]">
@@ -180,8 +180,8 @@ export function ProductOverview({ result }: { result: ProductResolveResponse }) 
             )}
 
             {product?.price ? (
-              <div className="flex flex-wrap items-baseline gap-3 rounded-[12px] border border-[#C7E3D2] bg-[#EAF4EE] px-4 py-3">
-                <span className="text-2xl font-semibold tracking-tight text-[#17231F]">
+              <div className="flex flex-wrap items-baseline gap-3 rounded-[14px] border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-3">
+                <span className="text-2xl font-semibold tracking-tight text-[#0F172A]">
                   {formatInr(effectivePrice)}
                 </span>
                 {product.price.mrp !== null &&
@@ -235,15 +235,15 @@ export function ProductOverview({ result }: { result: ProductResolveResponse }) 
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[#68736E]">
-              <span className="max-w-full truncate font-mono">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[#64748B]">
+              <span className="min-w-0 max-w-full truncate font-mono">
                 {result.normalized_url}
               </span>
               <a
                 href={purchaseHref}
                 target="_blank"
                 rel={product?.affiliate_url ? "noopener noreferrer sponsored" : "noopener noreferrer"}
-                className="inline-flex shrink-0 items-center gap-1 font-medium text-[#173D32] underline-offset-4 hover:underline"
+                className="inline-flex shrink-0 items-center gap-1 font-medium text-[#1D4ED8] underline-offset-4 hover:underline"
               >
                 {product?.affiliate_url ? `Buy on ${result.marketplace_name}` : `View on ${result.marketplace_name}`}
                 <ExternalLink className="h-3.5 w-3.5" />

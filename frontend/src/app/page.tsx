@@ -8,7 +8,7 @@ import { TrustSection } from "@/components/trust-section";
 
 export default function HomePage() {
   return (
-    <div className="flex min-h-screen flex-col bg-white text-[#17231F]">
+    <div className="bg-atmospheric-page flex min-h-screen flex-col text-[#0F172A]">
       <Navbar />
       <main className="flex-1">
         <HeroSection />

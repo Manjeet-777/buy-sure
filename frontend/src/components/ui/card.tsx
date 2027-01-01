@@ -8,7 +8,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-[14px] border border-[#E8ECE9] bg-white shadow-subtle transition-shadow duration-200",
+        "min-w-0 rounded-[16px] border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_4px_16px_rgba(30,64,175,0.04)] transition-shadow duration-200",
         className
       )}
       {...props}
@@ -22,7 +22,7 @@ export function CardHeader({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("flex flex-col gap-1 border-b border-[#E8ECE9] px-6 py-4", className)}
+      className={cn("flex flex-col gap-1 border-b border-[#E2E8F0] px-4 py-4 sm:px-6", className)}
       {...props}
     />
   );
@@ -32,5 +32,5 @@ export function CardContent({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("p-6", className)} {...props} />;
+  return <div className={cn("p-4 sm:p-6", className)} {...props} />;
 }

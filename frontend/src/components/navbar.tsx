@@ -26,19 +26,19 @@ export function Navbar() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E8ECE9] bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+    <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-[#F8FAFC]/90 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link
           href="/"
-          className="group inline-flex items-center gap-2.5 rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#173D32]"
+          className="group inline-flex shrink-0 items-center gap-2.5 rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
         >
           <span
             aria-hidden="true"
-            className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#173D32] text-xs font-semibold tracking-tight text-white transition-transform duration-150 group-hover:scale-[1.03]"
+            className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#1D4ED8] to-[#4F46E5] text-xs font-semibold tracking-tight text-white shadow-sm transition-transform duration-150 group-hover:scale-[1.03]"
           >
             BS
           </span>
-          <span className="text-[17px] font-semibold tracking-tight text-[#17231F]">
+          <span className="text-[17px] font-semibold tracking-tight text-[#0F172A]">
             BuySure
           </span>
         </Link>
@@ -59,8 +59,8 @@ export function Navbar() {
                 className={cn(
                   "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
                   isActive
-                    ? "bg-[#EAF4EE] text-[#173D32]"
-                    : "text-[#68736E] hover:bg-[#F7F8F7] hover:text-[#17231F]"
+                    ? "bg-[#EFF6FF] text-[#1D4ED8]"
+                    : "text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
                 )}
               >
                 {item.label}
@@ -72,7 +72,7 @@ export function Navbar() {
         <div className="hidden items-center gap-2.5 md:flex">
           <Link
             href="/#analyze"
-            className="inline-flex h-9 items-center justify-center rounded-[10px] bg-[#173D32] px-4 text-sm font-medium text-white shadow-subtle transition-all hover:bg-[#1E4E40] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#173D32] focus-visible:ring-offset-2"
+            className="inline-flex h-9 items-center justify-center rounded-[10px] bg-[#1D4ED8] px-4 text-sm font-medium text-white shadow-sm transition-all hover:bg-[#1E40AF] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2"
           >
             Analyze a product
           </Link>
@@ -83,14 +83,14 @@ export function Navbar() {
           aria-expanded={mobileOpen}
           aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
           onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-[#E8ECE9] text-[#17231F] transition-colors hover:bg-[#F7F8F7] md:hidden"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[#E2E8F0] bg-white text-[#0F172A] transition-colors hover:bg-[#F1F5F9] md:hidden"
         >
           {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
         </button>
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-[#E8ECE9] bg-white px-4 py-4 shadow-sm md:hidden">
+        <div className="border-t border-[#E2E8F0] bg-white px-4 py-4 shadow-lg md:hidden">
           <nav aria-label="Mobile navigation" className="flex flex-col gap-1.5">
             {NAV_LINKS.map((item) => {
               const isActive =
@@ -103,10 +103,10 @@ export function Navbar() {
                   onClick={() => setMobileOpen(false)}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                    "flex min-h-[44px] items-center rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors",
                     isActive
-                      ? "bg-[#EAF4EE] text-[#173D32]"
-                      : "text-[#68736E] hover:bg-[#F7F8F7] hover:text-[#17231F]"
+                      ? "bg-[#EFF6FF] text-[#1D4ED8]"
+                      : "text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
                   )}
                 >
                   {item.label}
@@ -116,7 +116,7 @@ export function Navbar() {
             <Link
               href="/#analyze"
               onClick={() => setMobileOpen(false)}
-              className="mt-2 inline-flex h-10 items-center justify-center rounded-[10px] bg-[#173D32] px-4 text-sm font-medium text-white hover:bg-[#1E4E40]"
+              className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center rounded-[12px] bg-[#1D4ED8] px-4 text-sm font-medium text-white shadow-sm hover:bg-[#1E40AF]"
             >
               Analyze a product
             </Link>
